@@ -7,7 +7,7 @@
 | Đợt | Kế hoạch | Nhánh | Trạng thái |
 |---|---|---|---|
 | 1 | [Khung mini game, Hỏi đường, Vé số](superpowers/plans/2026-12-26-ielts-dot-1.md) | `dot-1` | xong |
-| 2 | [Mục tiêu ngày, Đi chợ, Hàng rong](superpowers/plans/2026-12-26-ielts-dot-2.md) | `dot-2` | chờ duyệt |
+| 2 | [Mục tiêu ngày, Đi chợ, Hàng rong](superpowers/plans/2026-12-26-ielts-dot-2.md) | `dot-2` | xong |
 | 3 | [Từ chối khéo, Cà phê vỉa hè](superpowers/plans/2026-12-26-ielts-dot-3.md) | `dot-3` | chưa làm |
 | 4 | [Sự cố, Radio và bảng tin](superpowers/plans/2026-12-26-ielts-dot-4.md) | `dot-4` | chưa làm |
 | 5 | [Cung Cần Thơ, Bằng 4](superpowers/plans/2026-12-26-ielts-dot-5.md) | `dot-5` | chưa làm |
@@ -63,7 +63,7 @@ Một lỗi sửa 3 lần chưa xong: ghi vào mục "Nhật ký" bên dưới (
 - Menu chính chia hai cột, vì bảy nút xếp một cột tràn màn hình cao 720.
 - `tao()` nhận thêm lựa chọn của ván và trả được `{ nv, buoc }`, vì mỗi kịch bản có người khác nhau.
 
-**Đợt 2 (2026-12-26), chờ duyệt.** Khác kế hoạch ở bốn chỗ:
+**Đợt 2 (2026-12-26), xong.** Khác kế hoạch ở bốn chỗ:
 - Kịch bản giai đoạn 2 nằm ở `kb2.js`, tách khỏi `nd2.js`, vì chúng dùng hàm của `mg-veso.js` nên phải nạp sau.
 - Ôn 3 phút chỉ tính vào mục tiêu ngày khi làm từ 5 câu, để không bấm vào rồi thoát ngay.
 - Đi chợ có thể gặp ngoài phố, Hàng rong thì chỉ mở từ Đời phố vì bạn là người bán.
