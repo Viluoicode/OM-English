@@ -448,7 +448,7 @@ class Traffic {
           if (nb.some(o => hit(o.x, o.z, o.L, o.big ? 1.6 : .72)) || (pl && hit(pl.x, pl.z, 1.4, .95))) continue; q.tl = nl; break;
         }
       }
-      if (!q.big) { const m = Math.min(1, q.v / 2) * 1.25, w = clamp((q.tl - q.lane) * 2.5, -m, m); q.lr = damp(q.lr, w, 7, dt); q.lane += q.lr * dt; }
+      if (!q.big) { const m = Math.max(q.wait > .5 ? .55 : 0, Math.min(1, q.v / 2)) * 1.25, w = clamp((q.tl - q.lane) * 2.5, -m, m); q.lr = damp(q.lr, w, 7, dt); q.lane += q.lr * dt; }
       q.v = damp(q.v, v, v < q.v ? 5 : 1.4, dt); if (q.v < .3 && !q.red) q.wait = Math.min(6.5, q.wait + dt); else q.wait = Math.max(0, q.wait - dt * 1.4); if (q.s > S - 7.2) q.v = Math.min(q.v, 6.5); q.s += q.v * dt; q.hop = Math.max(0, q.hop - dt * .8); if (q.s > S + 7.2) { q.s -= S; q.a = q.b; q.b = q.c; q.c = this.nxt(q.a, q.b, q.big); } this.place(q);
     }
     for (const w of this.w) { w.s += w.v * w.d * dt; if (w.s > S - 7.5 || w.s < 7.5) { w.d *= -1; w.s = clamp(w.s, 7.5, S - 7.5); } const [x, z, y] = this.pt(w.a, w.b, w.s, w.side); w.x = x; w.z = z; if (w.v) w.yaw = w.d > 0 ? y : y + Math.PI; w.mv = w.v ? 1 : 0; }

@@ -179,7 +179,7 @@ function finalLine(route, k, lv, dest) {
 // ---------- Lưu tiến độ và ôn lại theo khoảng cách ----------
 const KEY = 'xeom-english-1';
 const Save = {
-  d: { v: 1, t: 0, money: 0, stars: 0, rides: 0, it: {}, own: ['bike.cam', 'hel.do', 'horn.bip'], use: { bike: 'bike.cam', hel: 'hel.do', horn: 'horn.bip' }, set: { q: 'cao', nhac: .5, tieng: .9, sub: 1, time: 'sang', wx: 'nang', den: 'vua', map: 'kenh', rate: 1, fps: 0, tu: 1, kieu: 'tu', noi: 1, mic: 0 }, best: {}, seen: 0, bang: 0, thiAt: -1, tay: 0, bt: {} },
+  d: { v: 1, t: 0, money: 0, stars: 0, rides: 0, it: {}, own: ['bike.cam', 'hel.do', 'horn.bip'], use: { bike: 'bike.cam', hel: 'hel.do', horn: 'horn.bip' }, set: { q: 'cao', nhac: .5, tieng: .9, sub: 1, time: 'sang', wx: 'nang', den: 'vang', map: 'kenh', rate: 1, fps: 0, tu: 1, kieu: 'tu', noi: 1, mic: 0 }, best: {}, seen: 0, bang: 0, thiAt: -1, tay: 0, bt: {} },
   load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) this.merge(s); } catch { } },
   merge(s) { if (!s || typeof s !== 'object') return; const b = this.d; this.d = { ...b, ...s, use: { ...b.use, ...s.use }, set: { ...b.set, ...s.set }, it: s.it || {}, own: Array.isArray(s.own) ? s.own : b.own, best: s.best || {}, bt: s.bt || {} }; },
   put() { this.d.t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(this.d)); } catch { } clearTimeout(this.tm); this.tm = setTimeout(() => this.cloud(), 1500); },

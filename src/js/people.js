@@ -53,11 +53,11 @@ function headKit(k, s) {
     k.ball(ex, ey, .133, .033, .038 * (f.eye || 1), .02, '#fffdf6'); k.ball(ex + x * -.004, ey - .002, .149, .0185, .024 * (f.eye || 1), .009, f.iris || '#2b1722'); k.ball(ex + .006, ey + .008, .157, .006, .007, .004, '#fff');
     k.limb([ex - .034, ey + .03 * (f.eye || 1) + (x < 0 ? 0 : .004), .136], [ex + .034, ey + .03 * (f.eye || 1) + (x < 0 ? .004 : 0), .136], .0055, .0055, '#2b1722', { seg: 5, cap: 0 });
     if (f.lash) k.limb([ex + x * .03, ey + .028, .138], [ex + x * .046, ey + .042, .125], .005, .002, '#2b1722', { seg: 5, cap: 0 });
-    const b = f.brow || 1; k.limb([ex - x * .03, .068 - (f.angry || 0), .148], [ex + x * .034, .074 + (f.raise || 0), .13], .009 * b, .006 * b, f.browC || h, { seg: 6 });
+    const b = f.brow || 1; k.limb([ex - x * .03, .068 - (f.angry || 0) - (f.buc ? .026 : 0), .15], [ex + x * .034, .074 + (f.raise || 0), .13], .009 * b, .006 * b, f.browC || h, { seg: 6 });
   }
   k.ball(0, -.03, .162, .021 * (f.nose || 1), .024 * (f.nose || 1), .025 * (f.nose || 1), shade(sk, .95)); k.ball(0, -.005, .15, .012, .03, .014, sk);
   // miệng cười
-  const my = -.082; k.ball(0, my, .127, .045, .022 * (f.smile || 1), .018, '#7a1f28'); k.ball(0, my + .009, .139, .037, .0085, .008, '#fff'); if (f.lip) { k.ball(0, my - .016, .137, .032, .0085, .009, f.lip); k.ball(0, my + .021, .137, .032, .007, .009, f.lip); }
+  const my = -.082; if (f.buc) { for (const x of [-1, 1]) k.limb([0, my + .008, .146], [x * .036, my - .014, .134], .0075, .006, f.lip || '#7a1f28', { seg: 6 }); } else { k.ball(0, my, .127, .045, .022 * (f.smile || 1), .018, '#7a1f28'); k.ball(0, my + .009, .139, .037, .0085, .008, '#fff'); } if (f.lip && !f.buc) { k.ball(0, my - .016, .137, .032, .0085, .009, f.lip); k.ball(0, my + .021, .137, .032, .007, .009, f.lip); }
   if (f.blush) for (const x of [-1, 1]) k.ball(x * .092, -.043, .115, .024, .016, .014, f.blush);
   if (f.stache) { for (const x of [-1, 1]) k.ball(x * .032, -.056, .152, .04, .014, .016, f.stache, { rz: x * -.3 }); }
   if (f.beard) { k.ball(0, -.125, .06, .115, .085, .1, f.beard); for (const x of [-1, 1]) k.ball(x * .1, -.07, .045, .05, .075, .08, f.beard); k.ball(0, my, .148, .042, .018, .014, '#7a1f28'); k.ball(0, my + .008, .157, .034, .007, .007, '#fff'); for (const x of [-1, 1]) k.ball(x * .03, -.056, .158, .04, .015, .016, f.beard, { rz: x * -.25 }); }
