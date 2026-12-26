@@ -32,7 +32,7 @@ const Mini = {
   },
   het() {
     const K = this.kq, ti = K.tong ? K.dung / K.tong : 1; Mic.cancel();
-    if (!this.g.hoc) { K.tien = K.dung * 2 + (K.tong && K.dung === K.tong ? 5 : 0); Save.d.money += K.tien; const m = Save.d.mini[K.id] || (Save.d.mini[K.id] = { n: 0, qua: 0, tot: 0 }); m.n++; if (ti >= .6) m.qua++; m.tot = Math.max(m.tot, Math.round(ti * 100) / 100); ngayMoi().mini++; }
+    if (!this.g.hoc) { K.tien = K.dung * 2 + (K.tong && K.dung === K.tong ? 5 : 0); Save.d.money += K.tien; const m = Save.d.mini[K.id] || (Save.d.mini[K.id] = { n: 0, qua: 0, tot: 0 }); m.n++; if (ti >= .6) m.qua++; m.tot = Math.max(m.tot, Math.round(ti * 100) / 100); Ngay.ghi('mini'); }
     Save.put(); Au.p(ti >= .6 ? 'win' : 'good'); if (G.guest && ti >= .6) G.guest.wave = 2; UI.miniKq(K, this.g, ti);
   },
   thoat() { const o = this.o || {}; this.dung(); this.roi(o); },
@@ -71,7 +71,7 @@ const MGSAU = [['dicho', 'Đi chợ', 'mua đúng món, hỏi giá, trả giá',
 Object.assign(MINIUI, {
   miniKq(K, g, ti) {
     const S = K.sai;
-    this.show('mini', `<div class="bang"><h1>${g.hoc ? 'Xong bài từ mới' : ti >= .6 ? 'Qua ván!' : 'Chưa qua ván này'} ${K.dung}/${K.tong}</h1><p>${g.hoc ? 'Mai ôn lại để nhớ lâu. Từ sai sẽ gặp lại sớm hơn.' : `Nhận <b>${tien(K.tien)}</b>.${ti >= .6 ? '' : ' Cần đúng từ 60% để qua.'}`}</p>${S.length ? `<div class="muc">${S.map((b, i) => `<div class="dong cau sai"><button class="nghe" data-a="n:${i}" aria-label="Nghe lại">${LOA}</button><div><b lang="en">${esc(this.miniDap(b)[0])}</b><span>${esc(this.miniDap(b)[1])}</span>${b.why ? `<span>${esc(b.why)}</span>` : ''}</div><em>cần ôn</em></div>`).join('')}</div>` : ''}<div class="hang"><button class="nut phu" data-a="ve">${Mini.o?.nha === 'free' ? 'Dạo tiếp' : 'Về'}</button><button class="nut" data-a="nua" data-auto>${g.hoc ? 'Học thêm' : 'Chơi lại'}</button></div></div>`, { back: () => Mini.roi(), act: a => { if (a.startsWith('n:')) { Voice.say(this.miniDap(S[+a.slice(2)])[0], 'emma'); return true; } if (a === 'nua') return g.hoc && !tuMoi(1).length ? Mini.roi() : Mini.choi(g.id, Mini.o); Mini.roi(); } });
+    this.show('mini', `<div class="bang"><h1>${g.hoc ? 'Xong bài từ mới' : ti >= .6 ? 'Qua ván!' : 'Chưa qua ván này'} ${K.dung}/${K.tong}</h1><p>${g.hoc ? 'Mai ôn lại để nhớ lâu. Từ sai sẽ gặp lại sớm hơn.' : `Nhận <b>${tien(K.tien)}</b>.${ti >= .6 ? '' : ' Cần đúng từ 60% để qua.'}`}</p>${Ngay.tin()}${S.length ? `<div class="muc">${S.map((b, i) => `<div class="dong cau sai"><button class="nghe" data-a="n:${i}" aria-label="Nghe lại">${LOA}</button><div><b lang="en">${esc(this.miniDap(b)[0])}</b><span>${esc(this.miniDap(b)[1])}</span>${b.why ? `<span>${esc(b.why)}</span>` : ''}</div><em>cần ôn</em></div>`).join('')}</div>` : ''}<div class="hang"><button class="nut phu" data-a="ve">${Mini.o?.nha === 'free' ? 'Dạo tiếp' : 'Về'}</button><button class="nut" data-a="nua" data-auto>${g.hoc ? 'Học thêm' : 'Chơi lại'}</button></div></div>`, { back: () => Mini.roi(), act: a => { if (a.startsWith('n:')) { Voice.say(this.miniDap(S[+a.slice(2)])[0], 'emma'); return true; } if (a === 'nua') return g.hoc && !tuMoi(1).length ? Mini.roi() : Mini.choi(g.id, Mini.o); Mini.roi(); } });
   },
   // đáp án đúng dạng [tiếng Anh, nghĩa]
   miniDap(b) { return b.k === 'chon' ? (b.av ? [b.en, b.a[0][0]] : [b.a[0][0], b.a[0][1] || '']) : b.k === 'xep' ? [b.mau || b.cau.join(' '), b.nghia || b.vi || ''] : b.k === 'go' ? [b.dung[0], b.vi || ''] : b.k === 'noi' ? [b.mau, b.vi || ''] : [b.en || b.h, b.k === 'so' ? `Đáp án: ${b.dung}${b.dv ? ' ' + b.dv : ''}` : b.vi || '']; }
