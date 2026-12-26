@@ -96,6 +96,23 @@ const PX = {
 };
 for (const p in PX) for (const t of PX[p].t) item('chuyen', 'talk.' + p + '.' + t.id, t.q[0], t.q[1], t.a[0][0], t.a[0][1]);
 
+// Câu tài xế hay dùng, cho màn Luyện nói: khách nói gì, nghĩa, tài xế đáp gì, nghĩa
+const LAI = {
+  free: ['Hi! Are you free?', 'Chào! Bạn rảnh không?', 'Yes, where are you going?', 'Vâng, bạn đi đâu?'],
+  helmet: ["OK, let's go!", 'Rồi, đi thôi!', 'Please put on your helmet.', 'Bạn đội nón bảo hiểm vào nhé.'],
+  hold: ['Is it safe?', 'Có an toàn không?', "Hold on tight, I'll drive slowly.", 'Bám chắc nhé, tôi chạy chậm thôi.'],
+  far: ['Is it far?', 'Có xa không?', "It's about ten minutes from here.", 'Khoảng mười phút từ đây.'],
+  again: ['Turn left at the pharmacy.', 'Rẽ trái ở nhà thuốc.', 'Sorry, could you say that again?', 'Xin lỗi, bạn nói lại được không?'],
+  check: ['Take the second right.', 'Rẽ phải ở ngã thứ hai.', 'Do you mean this street?', 'Ý bạn là đường này hả?'],
+  closed: ['Why are we stopping?', 'Sao mình dừng vậy?', 'This road is closed, so I will turn around.', 'Đường này bị chặn nên tôi quay đầu.'],
+  rain: ["Oh no, it's raining!", 'Ôi, mưa rồi!', "Don't worry, I have a raincoat for you.", 'Đừng lo, tôi có áo mưa cho bạn.'],
+  here: ['Are we there yet?', 'Tới chưa?', "Here we are. It's on your right.", 'Tới rồi. Nó ở bên phải bạn.'],
+  price: ['How much is it?', 'Bao nhiêu tiền?', "It's fifty thousand dong.", 'Năm mươi nghìn đồng.'],
+  change: ['Here is one hundred.', 'Đây là một trăm.', 'Thank you. Here is your change.', 'Cảm ơn. Tiền thối của bạn đây.'],
+  bye: ['Thank you! That was fun.', 'Cảm ơn! Vui thật.', "You're welcome. Have a nice day!", 'Không có chi. Chúc bạn một ngày vui!']
+};
+for (const k in LAI) item('noi', 'noi.' + k, ...LAI[k]);
+
 // Câu phản ứng ngắn
 const RX = {
   good: [['Perfect!', 'Chuẩn luôn!'], ['Nice one!', 'Hay lắm!'], ["That's right!", 'Đúng rồi!'], ['Great, thank you.', 'Tốt lắm, cảm ơn.'], ['Exactly!', 'Chính xác!']],
@@ -162,7 +179,7 @@ function finalLine(route, k, lv, dest) {
 // ---------- Lưu tiến độ và ôn lại theo khoảng cách ----------
 const KEY = 'xeom-english-1';
 const Save = {
-  d: { v: 1, t: 0, money: 0, stars: 0, rides: 0, it: {}, own: ['bike.cam', 'hel.do', 'horn.bip'], use: { bike: 'bike.cam', hel: 'hel.do', horn: 'horn.bip' }, set: { q: 'cao', nhac: .5, tieng: .9, sub: 1, time: 'sang', wx: 'nang', den: 'vua', map: 'kenh', rate: 1, fps: 0, tu: 1, kieu: 'tu' }, best: {}, seen: 0, bang: 0, thiAt: -1, tay: 0, bt: {} },
+  d: { v: 1, t: 0, money: 0, stars: 0, rides: 0, it: {}, own: ['bike.cam', 'hel.do', 'horn.bip'], use: { bike: 'bike.cam', hel: 'hel.do', horn: 'horn.bip' }, set: { q: 'cao', nhac: .5, tieng: .9, sub: 1, time: 'sang', wx: 'nang', den: 'vua', map: 'kenh', rate: 1, fps: 0, tu: 1, kieu: 'tu', noi: 1, mic: 0 }, best: {}, seen: 0, bang: 0, thiAt: -1, tay: 0, bt: {} },
   load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) this.merge(s); } catch { } },
   merge(s) { if (!s || typeof s !== 'object') return; const b = this.d; this.d = { ...b, ...s, use: { ...b.use, ...s.use }, set: { ...b.set, ...s.set }, it: s.it || {}, own: Array.isArray(s.own) ? s.own : b.own, best: s.best || {}, bt: s.bt || {} }; },
   put() { this.d.t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(this.d)); } catch { } clearTimeout(this.tm); this.tm = setTimeout(() => this.cloud(), 1500); },

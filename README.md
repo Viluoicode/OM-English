@@ -47,6 +47,7 @@ node test/smoke.mjs quan1 goi
 | `src/js/audio.js` | Music, sound effects, English voice |
 | `src/js/game.js` | Driving, camera, ride loop |
 | `src/js/hoc.js` | Licences, exams, ride exercises, "Ôn 3 phút", adaptive difficulty |
+| `src/js/noi.js` | Speaking practice: microphone, word-by-word scoring |
 | `src/js/ui.js` | Screens, keyboard/touch input, startup |
 | `assets/` | Fonts and route pictures |
 | `vendor/three.min.js` | Three.js r160, unmodified |
@@ -55,6 +56,13 @@ node test/smoke.mjs quan1 goi
 The JS files are **not** ES modules. They share one scope and are joined in the order listed in `scripts/build.mjs`, so a file can use names from the files before it.
 
 > Các file dùng chung một phạm vi, nên thứ tự ghép rất quan trọng. Thêm file mới thì thêm tên vào `MODULES`.
+
+## Speaking practice
+
+Press **M** when a passenger chats and say one of the replies, or open **Sổ tay → Luyện nói 5 câu**.
+
+- As a claude.ai artifact the page must declare the `dictation` and `speech` capabilities, besides `db`, `downloads`, `tts`, `ui` and `user`.
+- Elsewhere it uses the browser's `SpeechRecognition` (Chrome, Edge, Safari). Without either, the mic controls stay hidden in rides.
 
 ## Saved progress
 
