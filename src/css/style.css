@@ -142,3 +142,13 @@ fieldset{border:0;padding:0;margin:0 0 2rem}legend{font-size:2.6rem;margin-botto
 @media(pointer:coarse){#cam button:nth-child(8){right:92px;bottom:92px;font-size:13px}}
 
 @media(min-width:621px){.khach{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2rem}.the{display:grid;grid-template-columns:6.4rem minmax(0,1fr);grid-template-rows:1fr 1fr;align-items:end;text-align:left;padding:0;column-gap:.7rem}.the img{grid-row:1/3;height:6.4rem;border-bottom:0;border-right:.4rem solid var(--muc)}.the b{margin:0;font-size:1.9rem}.the span{align-self:start;font-size:1.7rem;white-space:nowrap}.the.on{transform:translateY(-.3rem);box-shadow:0 .5rem 0 var(--muc)}}
+
+/* mini game */
+.c7{--a:#7a2f8f;--b:#ffe9a0}
+.mini .bang{width:78rem;margin-block:6vh}.mini h2{margin-top:1.2rem}.mtien{display:flex;gap:.6rem;margin-bottom:1.8rem}.mtien i{flex:1;height:1.2rem;border:.25rem solid var(--muc);background:#fff}.mtien .qua{background:var(--la)}.mtien .nay{background:var(--vang)}
+.mnoi{background:#fffdf6;border:.35rem solid var(--muc);border-radius:2rem;padding:1.2rem 2rem}.mnoi small{display:block;font-weight:800;color:var(--do);font-size:2rem;margin-bottom:.6rem}.mnoi p{margin:0}.mnoi .nghelon{margin-bottom:.6rem;padding:.7rem 1.8rem}.mnoi .mvi{color:var(--ngoc)}.vn p{font-weight:800;font-size:2.8rem}
+.chon3 small{display:block;font-size:2rem;font-weight:500}.mini .chon3 button{display:block}.mini .dap{min-height:4rem;margin:1.4rem 0 0;font-size:2.4rem;max-width:none}.modien{display:flex;gap:1.6rem;align-items:center}.modien b{white-space:nowrap}.modien #go{max-width:44rem}
+.tumoi b{display:block;font:400 5.4rem/1.15 "Paytone One",sans-serif;color:var(--ngoc)}.tumoi span{display:block;font-size:3rem;font-weight:800;margin-bottom:1.4rem}.tumoi p{margin:0}.tumoi p[lang]{font-weight:800;font-size:2.6rem}
+.minis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.4rem;margin-top:1.8rem}.mg,.tuhn{border:.4rem solid var(--muc);background:#fff;padding:1.4rem 1.6rem;line-height:1.3;min-height:44px}.mg b,.tuhn b{display:block;font:400 2.8rem/1.2 "Paytone One",sans-serif;color:var(--do)}.mg span{display:block;font-size:2rem}.mg em{display:block;font-style:normal;font-weight:800;font-size:1.95rem;margin-top:.8rem;color:var(--ngoc)}.mg:hover,.tuhn{background:var(--vang)}.mg.khoa{background:#e8ddc4;cursor:default}.mg.khoa b,.mg.khoa em{color:#5c4d50}.tuhn{width:100%}
+.menu .cot{top:30vh}.menu nav{gap:1.1rem}.menu .bien{padding-block:.9rem 1rem}.menu .bien b{font-size:3.8rem}
+@media(max-width:900px){.mini .bang{margin-block:2vh}.minis{grid-template-columns:repeat(2,minmax(0,1fr))}}
