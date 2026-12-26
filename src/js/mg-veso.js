@@ -84,8 +84,8 @@ vs('troi-mua', 'jack',
   ts("I'll buy nine tickets too!", 'Tôi mua luôn chín vé!', 9),
   vk('Hôm nay cô về sớm được rồi!', [['Now she can go home early!', 'Giờ cô ấy về sớm được rồi!'], ['Now she must work late!', 'Giờ cô ấy phải làm trễ!'], ['Now she is very early!', 'Giờ cô ấy tới sớm quá!']], ['tu.early']));
 
-Mini.dk('veso', { ten: 'Vé số', mo: 'phiên dịch cho cô bán vé số', gd: 1, nv: COVESO, tao(gd) {
-  const s = pick(KICH.veso), d = s.buoc.map(b => ({ ...b, ai: b.vn ? 'emma' : s.nv, ten: b.vn ? 'Cô Sáu bán vé số' : PX[s.nv].name, dien: b.vn ? COVESO : s.nv }));
+Mini.dk('veso', { ten: 'Vé số', mo: 'phiên dịch cho cô bán vé số', gd: 1, nv: COVESO, moi: () => 'Cô bán vé số nhờ bạn phiên dịch', tao(gd) {
+  const s = kichHop('veso', gd), d = s.buoc.map(b => ({ ...b, ai: b.vn ? 'emma' : s.nv, ten: b.vn ? 'Cô Sáu bán vé số' : PX[s.nv].name, dien: b.vn ? COVESO : s.nv }));
   // lên giai đoạn sau thì tự nói câu tiếng Anh thay vì chọn
   if (gd > 1) for (const b of d) if (b.chieu === 'vk' && (gd > 2 || b.k === 'chon')) { const c = b.k === 'chon' ? b.a[0][0] : b.mau; Object.assign(b, gd > 2 ? { k: 'noi', mau: c, vi: '', h: 'Nói với khách bằng tiếng Anh' } : { k: 'xep', cau: tachMau(c), mau: c, du: b.du || [], h: 'Xếp câu tiếng Anh để nói với khách' }); }
   return { nv: d[0].dien, buoc: d };

@@ -100,7 +100,7 @@ async function duong(ten, cung) {
   } finally { await g.dong(); }
 }
 // chơi đúng hết một game nhiều ván ở mọi mức khó
-const choiHet = async (p, id, n = 6) => { for (const gd of [1, 2, 3]) assert.deepEqual(await p.evaluate(([id, gd, n]) => { for (let q = 0; q < n; q++) { const M = XO.Mini; M.choi(id, { gd }); while (M.b) { if (!M.tra(M.dapAn())) return [id, gd, M.b]; M.tiep(); } if (M.kq.dung !== M.kq.tong) return M.kq; } return 0; }, [id, gd, n]), 0); };
+const choiHet = async (p, id, n = 6, muc = [1, 2, 3]) => { for (const gd of muc) assert.deepEqual(await p.evaluate(([id, gd, n]) => { for (let q = 0; q < n; q++) { const M = XO.Mini; M.choi(id, { gd }); while (M.b) { if (!M.tra(M.dapAn())) return [id, gd, M.b]; M.tiep(); } if (M.kq.dung !== M.kq.tong) return M.kq; } return 0; }, [id, gd, n]), 0); };
 async function veso(ten) {
   const g = await mo({ viewport: co[ten], touch: ten === 'dt' }), p = g.page;
   try {
@@ -124,7 +124,31 @@ async function pho(ten) {
     assert.deepEqual(g.errors, []); console.log('ok gặp người', ten);
   } finally { await g.dong(); }
 }
-const PHAN = { pho: () => pho('pc'), phodt: () => pho('dt'), duong1: () => duong('pc', ['kenh', 'quan1', 'cholon', 'phoco', 'hoguom']), duong2: () => duong('dt', ['tapthe', 'dalat', 'hoian', 'hue']), veso: () => veso('pc'), vesodt: () => veso('dt'), hoc: () => hoc('pc'), hocdt: () => hoc('dt'), khung: () => khung('pc'), khungdt: () => khung('dt'), noi };
+// đi chợ: tiền luôn khớp; hàng rong: đơn cuối, món có ở sạp, mua sạp
+async function cho(ten) {
+  const g = await mo({ viewport: co[ten], touch: ten === 'dt' }), p = g.page;
+  try {
+    const loi = await p.evaluate(() => { const L = new Set(), T = XO.HANG; if (Object.keys(T).length < 24 || XO.KICH.dicho.length < 14) L.add('thiếu'); for (const k of XO.KICH.dicho) if (k.nhom.length < 5) L.add('nhóm ' + k.id);
+      for (const gd of [2, 3, 4, 5]) for (let q = 0; q < 500; q++) { const V = XO.Mini.ds.dicho.tao(gd), m = V.meta, b = V.buoc, t = Object.entries(m.can).reduce((s, [i, n]) => s + T[i].gia * n, 0), so = b.find(x => x.k === 'so'); if (b.length !== 6 || t !== m.tong || so.dung !== m.dua - m.chot || so.dung <= 0 || m.chot < m.tong * .7 || m.chot >= m.giua || m.giua >= m.tong) L.add(JSON.stringify(m)); if (Object.keys(m.can).length !== Math.min(4, gd) || Object.keys(m.can).some(i => !b[0].hang.some(h => h.id === i))) L.add('giỏ'); if (/undefined|\{/.test(b.map(x => [x.en, x.vi, x.h, JSON.stringify(x.a?.flat().join(' '))].join()).join().replace(/undefined,/g, ''))) L.add('chữ'); } return [...L].slice(0, 5); }); assert.deepEqual(loi, []);
+    await p.evaluate(() => { XO.Save.d.bang = 1; XO.Mini.choi('dicho'); XO.step(3); });
+    // bấm thật: thêm bớt rồi kiểm tra
+    const can = await p.evaluate(() => XO.Mini.b.can), [i0] = Object.keys(can); await p.click(`[data-a="+:${i0}"]`); await p.click(`[data-a="-:${i0}"]`); await p.click('[data-a="tiep"]'); assert.equal(await p.evaluate(() => XO.Mini.xongB), false); for (const [i, n] of Object.entries(can)) for (let q = 0; q < n; q++) await p.click(`[data-a="+:${i}"]`); await g.shot('cho-' + ten); assert.ok(await khungRong(p));
+    await p.click('[data-a="tiep"]'); assert.deepEqual(await p.evaluate(() => [XO.Mini.xongB, XO.Mini.kq.dung]), [true, 1]); await p.evaluate(() => { const M = XO.Mini; M.tiep(); M.tra(M.dapAn()); M.tiep(); M.tra(1); XO.step(2); }); assert.match(await p.innerText('.dap'), /too low/); await g.shot('cho2-' + ten); await p.evaluate(() => XO.Mini.tiep()); assert.equal(await p.evaluate(() => XO.Mini.i), 3);
+    for (const gd of [2, 3, 5]) await choiHet(p, 'dicho', 4, [gd]); assert.deepEqual(g.errors, []); console.log('ok đi chợ', ten);
+  } finally { await g.dong(); }
+}
+async function rong(ten) {
+  const g = await mo({ viewport: co[ten], touch: ten === 'dt' }), p = g.page;
+  try {
+    const loi = await p.evaluate(() => { const L = new Set(), SO = { one: 1, two: 2, three: 3 }; if (XO.KICH.hangrong.length < 14) L.add('thiếu'); let doi = 0;
+      for (const sap of [0, 1, 2, 3]) { XO.Save.d.sap = sap; const co = XO.monSap(); for (let q = 0; q < 300; q++) { const b = XO.Mini.ds.hangrong.tao(2).buoc; if (b.length !== (sap > 1 ? 12 : 9)) L.add('số bước'); b.forEach((x, i) => { if (x.k !== 'gio') return; if (Object.keys(x.can).some(m => !co.includes(m)) || x.hang.length !== co.length) L.add('món lạ'); const t = Object.entries(x.can).reduce((s, [m, n]) => s + XO.MONR[m].gia * n, 0); if (b[i + 2].dung !== t) L.add('tiền'); if (x.doi) { doi++; const s = /make that (\w+)/.exec(x.en), n = Object.values(x.can); if (n.length !== 1 || (s && SO[s[1]] !== n[0])) L.add('đổi ý: ' + x.en); } }); } } if (doi < 100) L.add('ít đổi ý'); XO.Save.d.sap = 0; return [...L]; }); assert.deepEqual(loi, []);
+    await p.evaluate(() => { XO.Save.d.money = 59; XO.UI.shop(); }); assert.ok(await p.isDisabled('[data-a="sap"]')); assert.match(await p.innerText('[data-a="sap"]'), /còn thiếu 1\.000đ/); assert.equal(await p.evaluate(() => XO.muaSap()), false);
+    await p.evaluate(() => { XO.Save.d.money = 215; XO.UI.shop(); }); await p.click('[data-a="sap"]'); await p.click('[data-a="sap"]'); assert.deepEqual(await p.evaluate(() => [XO.Save.d.sap, XO.Save.d.money]), [2, 5]); await g.shot('sap-' + ten); assert.ok(await khungRong(p));
+    await p.evaluate(() => { XO.Save.d.bang = 1; XO.Save.d.money = 0; XO.Mini.choi('hangrong'); XO.step(3); }); await g.shot('rong-' + ten); assert.ok(await khungRong(p));
+    for (const gd of [2, 3]) await choiHet(p, 'hangrong', 4, [gd]); assert.deepEqual(g.errors, []); console.log('ok hàng rong', ten);
+  } finally { await g.dong(); }
+}
+const PHAN = { cho: () => cho('pc'), chodt: () => cho('dt'), rong: () => rong('pc'), rongdt: () => rong('dt'), pho: () => pho('pc'), phodt: () => pho('dt'), duong1: () => duong('pc', ['kenh', 'quan1', 'cholon', 'phoco', 'hoguom']), duong2: () => duong('dt', ['tapthe', 'dalat', 'hoian', 'hue']), veso: () => veso('pc'), vesodt: () => veso('dt'), hoc: () => hoc('pc'), hocdt: () => hoc('dt'), khung: () => khung('pc'), khungdt: () => khung('dt'), noi };
 // mở nhiều nhất bốn trình duyệt một lúc
 const chon = process.argv.slice(2), hang = chon.length ? chon : Object.keys(PHAN);
 await Promise.all([0, 1, 2, 3].map(async () => { while (hang.length) await PHAN[hang.shift()](); }));

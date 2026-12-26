@@ -1,6 +1,6 @@
 // mini.js: khung chung cho mini game. Mỗi mini game là một danh sách "bước"; khung lo hiện, chấm, đọc, lưu.
 'use strict';
-// Các loại bước (k): gap (gặp từ mới), chon (chọn câu), xep (xếp câu), go (gõ), so (điền số), noi (nói)
+// Các loại bước (k): gap (gặp từ mới), chon (chọn câu), xep (xếp câu), go (gõ), so (điền số), noi (nói), gio (bỏ đồ vào giỏ)
 const tachMau = s => s.replace(/[.,!?]/g, '').split(/\s+/);
 
 const Mini = {
@@ -10,16 +10,16 @@ const Mini = {
   // o.gd: mức khó, o.nha: 'free' để quay lại dạo phố, o.xong: gọi khi rời ván
   choi(id, o = {}) {
     const g = this.ds[id]; if (!g) return; this.dung(); this.o = o; this.g = g; const gd = o.gd || giaiDoan(), r = g.tao(gd, o), V = Array.isArray(r) ? { buoc: r } : r;
-    this.nv = V.nv || g.nv || 'emma'; this.B = V.buoc.map(b => b.k === 'noi' && !(Mic.mode && Save.d.set.noi) ? this.thanhXep(b) : b);
+    this.V = V; this.nv = V.nv || g.nv || 'emma'; this.B = V.buoc.map(b => b.k === 'noi' && !(Mic.mode && Save.d.set.noi) ? this.thanhXep(b) : b);
     this.i = -1; this.kq = { id, dung: 0, tong: this.B.filter(b => b.k !== 'gap').length, tien: 0, sai: [] };
     if (o.nha !== 'free') G.leave(); else { UI.hud(false); G.xoaNguoi(); } G.gid = 0; G.setGuest(this.nv); this.dang = this.nv; G.state = 'mini'; G.view = 'pick'; G.cut = 1; this.tiep();
   },
   thanhXep(b) { return { ...b, k: 'xep', h: 'Xếp thành câu để nói với khách', cau: tachMau(b.mau), du: b.du || [] }; },
   dung() { this.luot = (this.luot || 0) + 1; this.b = null; Mic.cancel(); Voice.stop(); },
-  dapAn() { const b = this.b; return { gap: () => 1, chon: () => 0, xep: () => [...b.cau], go: () => b.dung[0], so: () => b.dung, noi: () => b.mau }[b.k](); },
+  dapAn() { const b = this.b; return { gap: () => 1, chon: () => 0, xep: () => [...b.cau], go: () => b.dung[0], so: () => b.dung, noi: () => b.mau, gio: () => ({ ...b.can }) }[b.k](); },
   cham(b, v) {
     if (b.k === 'gap') return true; if (b.k === 'chon') return v === 0; if (b.k === 'xep') return Array.isArray(v) && v.join(' ').toLowerCase() === b.cau.join(' ').toLowerCase();
-    if (b.k === 'go') return b.dung.some(d => giong(String(v), d)); if (b.k === 'so') return Number(v) === b.dung; return chamNoi(b.mau, String(v)).ti >= .75;
+    if (b.k === 'go') return b.dung.some(d => giong(String(v), d)); if (b.k === 'so') return Number(v) === b.dung; if (b.k === 'gio') return !!v && [...new Set([...Object.keys(b.can), ...Object.keys(v)])].every(i => (b.can[i] || 0) === (v[i] || 0)); return chamNoi(b.mau, String(v)).ti >= .75;
   },
   // chấm bước đang hiện; bấm lần nữa thì bỏ qua
   tra(v) {
@@ -63,10 +63,10 @@ Mini.dk('tumoi', { ten: 'Từ hôm nay', hoc: 1, gd: 1, nv: 'emma', tao() {
 MINIUI.tuHomNay = function () { if (tuMoi(1).length) this.wipe(() => Mini.choi('tumoi')); else { this.on3(); } };
 
 // mini game có thể gặp ngoài phố
-const MINIPHO = ['hoiduong', 'veso'];
+const MINIPHO = ['hoiduong', 'veso', 'dicho'];
 
 // các mini game sẽ có ở những đợt sau, hiện sẵn để biết đường đi tiếp
-const MGSAU = [['dicho', 'Đi chợ', 'mua đúng món, hỏi giá, trả giá', 2], ['hangrong', 'Hàng rong', 'bán bánh mì, chè cho khách', 2], ['tuchoi', 'Từ chối khéo', 'nói không mà vẫn vui vẻ', 3], ['caphe', 'Cà phê vỉa hè', 'trò chuyện theo chủ đề', 3], ['suco', 'Xử lý sự cố', 'xe hỏng, khách quên đồ', 4], ['radio', 'Radio và bảng tin', 'nghe tin, đọc tin ngắn', 4]].map(([id, ten, mo, gd]) => ({ id, ten, mo, gd }));
+const MGSAU = [['tuchoi', 'Từ chối khéo', 'nói không mà vẫn vui vẻ', 3], ['caphe', 'Cà phê vỉa hè', 'trò chuyện theo chủ đề', 3], ['suco', 'Xử lý sự cố', 'xe hỏng, khách quên đồ', 4], ['radio', 'Radio và bảng tin', 'nghe tin, đọc tin ngắn', 4]].map(([id, ten, mo, gd]) => ({ id, ten, mo, gd }));
 
 Object.assign(MINIUI, {
   miniKq(K, g, ti) {
@@ -74,7 +74,7 @@ Object.assign(MINIUI, {
     this.show('mini', `<div class="bang"><h1>${g.hoc ? 'Xong bài từ mới' : ti >= .6 ? 'Qua ván!' : 'Chưa qua ván này'} ${K.dung}/${K.tong}</h1><p>${g.hoc ? 'Mai ôn lại để nhớ lâu. Từ sai sẽ gặp lại sớm hơn.' : `Nhận <b>${tien(K.tien)}</b>.${ti >= .6 ? '' : ' Cần đúng từ 60% để qua.'}`}</p>${Ngay.tin()}${S.length ? `<div class="muc">${S.map((b, i) => `<div class="dong cau sai"><button class="nghe" data-a="n:${i}" aria-label="Nghe lại">${LOA}</button><div><b lang="en">${esc(this.miniDap(b)[0])}</b><span>${esc(this.miniDap(b)[1])}</span>${b.why ? `<span>${esc(b.why)}</span>` : ''}</div><em>cần ôn</em></div>`).join('')}</div>` : ''}<div class="hang"><button class="nut phu" data-a="ve">${Mini.o?.nha === 'free' ? 'Dạo tiếp' : 'Về'}</button><button class="nut" data-a="nua" data-auto>${g.hoc ? 'Học thêm' : 'Chơi lại'}</button></div></div>`, { back: () => Mini.roi(), act: a => { if (a.startsWith('n:')) { Voice.say(this.miniDap(S[+a.slice(2)])[0], 'emma'); return true; } if (a === 'nua') return g.hoc && !tuMoi(1).length ? Mini.roi() : Mini.choi(g.id, Mini.o); Mini.roi(); } });
   },
   // đáp án đúng dạng [tiếng Anh, nghĩa]
-  miniDap(b) { return b.k === 'chon' ? (b.av ? [b.en, b.a[0][0]] : [b.a[0][0], b.a[0][1] || '']) : b.k === 'xep' ? [b.mau || b.cau.join(' '), b.nghia || b.vi || ''] : b.k === 'go' ? [b.dung[0], b.vi || ''] : b.k === 'noi' ? [b.mau, b.vi || ''] : [b.en || b.h, b.k === 'so' ? `Đáp án: ${b.dung}${b.dv ? ' ' + b.dv : ''}` : b.vi || '']; }
+  miniDap(b) { return b.k === 'chon' ? (b.av ? [b.en, b.a[0][0]] : [b.a[0][0], b.a[0][1] || '']) : b.k === 'xep' ? [b.mau || b.cau.join(' '), b.nghia || b.vi || ''] : b.k === 'go' ? [b.dung[0], b.vi || ''] : b.k === 'noi' ? [b.mau, b.dap || b.vi || ''] : b.k === 'gio' ? [b.en, b.vi] : [b.en || b.h, b.k === 'so' ? `Đáp án: ${b.dung}${b.dv ? ' ' + b.dv : ''}` : b.vi || '']; }
 });
 
 Object.assign(Mini, {
@@ -85,16 +85,18 @@ Object.assign(Mini, {
     if (b.k === 'chon') { this.thu = tron(b.a.map((x, i) => i)); than = `<div class="chon3">${this.thu.map((i, j) => `<button data-a="c:${i}" ${j ? '' : 'data-auto'} ${b.av ? '' : 'lang="en"'}>${TAY ? '' : `<kbd>${j + 1}</kbd> `}${esc(b.a[i][0])}</button>`).join('')}</div>`; }
     if (b.k === 'xep') { this.xep = { cau: [], xao: tron([...b.cau, ...(b.du || [])].map((w, i) => ({ w, i }))) }; than = '<div class="ghep"></div>'; }
     if (b.k === 'go' || b.k === 'so') than = `<div class="modien"><input id="go" type="text" ${b.k === 'so' ? 'inputmode="numeric"' : 'lang="en"'} autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${esc(b.h)}" placeholder="${b.k === 'so' ? 'Gõ số' : 'Gõ tiếng Anh'}" data-auto>${b.dv ? `<b>${esc(b.dv)}</b>` : ''}</div>`;
-    if (b.k === 'noi') than = `<p class="cauen" lang="en">${esc(b.mau)}</p><p>${esc(b.vi || '')}</p><div class="hang trai"><button class="nghelon mic" data-a="noi" data-auto>${MICSVG}<b>Bấm để nói</b></button><button class="nghelon" data-a="mau">${LOA}<b>Nghe câu mẫu</b></button></div><button class="lk" data-a="doixep">Không nói được? Xếp chữ</button>`;
+    if (b.k === 'gio') { this.gio = {}; than = '<div class="giohang"></div>'; }
+    if (b.k === 'noi') than = `<p class="cauen" lang="en">${esc(b.mau)}</p><p>${esc(b.dap || (b.en ? '' : b.vi) || '')}</p><div class="hang trai"><button class="nghelon mic" data-a="noi" data-auto>${MICSVG}<b>Bấm để nói</b></button><button class="nghelon" data-a="mau">${LOA}<b>Nghe câu mẫu</b></button></div><button class="lk" data-a="doixep">Không nói được? Xếp chữ</button>`;
     UI.show('mini', `<div class="bang"><div class="mtien" aria-label="Bước ${this.i + 1} trên ${n}">${this.B.map((_, i) => `<i class="${i < this.i ? 'qua' : i === this.i ? 'nay' : ''}"></i>`).join('')}</div>${noi}<h2>${esc(b.h || 'Từ mới')}</h2>${b.hinh || ''}${b.k === 'xep' && b.vi && !b.vn ? `<p>${esc(b.vi)}</p>` : ''}${than}<p class="dap" role="status"></p><div class="hang"><button class="nut phu" data-a="thoat">Thoát</button><button class="nut" data-a="tiep" ${b.k === 'chon' || b.k === 'noi' ? 'disabled' : ''} ${b.k === 'gap' ? 'data-auto' : ''}>${b.k === 'gap' ? 'Nhớ rồi' : b.k === 'chon' || b.k === 'noi' ? 'Tiếp' : 'Kiểm tra'}</button></div></div>`, { back: () => this.thoat(), act: a => this.bam(a) });
-    if (b.k === 'xep') this.veXep(); if (b.k === 'gap') Voice.say(ITEMS[b.tu].en + '. ' + ITEMS[b.tu].ex, 'emma'); else this.doc();
+    if (b.k === 'xep') this.veXep(); if (b.k === 'gio') { this.veGio(); $('.giohang button:not([disabled])')?.focus({ preventScroll: true }); } if (b.k === 'gap') Voice.say(ITEMS[b.tu].en + '. ' + ITEMS[b.tu].ex, 'emma'); else this.doc();
   },
   veXep() { const X = this.xep, e = $('.ghep'); if (!e) return; e.innerHTML = `<div class="oghep" lang="en">${X.cau.map((c, j) => `<button data-a="b:${j}">${esc(c.w)}</button>`).join('') || '<span>Bấm từng phần theo đúng thứ tự</span>'}</div><div class="khoghep" lang="en">${X.xao.map((c, j) => `<button data-a="g:${j}" ${X.cau.includes(c) ? 'disabled' : ''}>${esc(c.w)}</button>`).join('')}</div>`; },
+  veGio() { const e = $('.giohang'), b = this.b; if (e) e.innerHTML = b.hang.map(o => { const n = this.gio[o.id] || 0; return `<div class="mon ${n ? 'co' : ''} ${this.xongB ? ((b.can[o.id] || 0) === n ? (n ? 'dung' : '') : 'sai') : ''}"><b>${esc(HOA(o.vi))}</b><span>${this.xongB && b.can[o.id] ? `cần ${b.can[o.id]}` : tien(o.gia)}</span><div><button data-a="-:${o.id}" aria-label="Bớt ${esc(o.vi)}" ${!n || this.xongB ? 'disabled' : ''}>−</button><u>${n}</u><button data-a="+:${o.id}" aria-label="Thêm ${esc(o.vi)}" ${n > 8 || this.xongB ? 'disabled' : ''}>+</button></div></div>`; }).join(''); },
   bam(a) {
     const b = this.b, [x, v] = a.split(':'); if (a === 'thoat') return this.thoat(); if (!b) return true; if (a === 'nghe') { this.doc(); return true; } if (a === 'cham') { this.doc(true); return true; } if (a === 'mau') { Voice.say(b.mau, 'emma'); return true; }
     if (a === 'doixep') { Mic.cancel(); this.B[this.i] = this.b = this.thanhXep(b); this.ve(); return true; }
-    if (a === 'tiep') { if (this.xongB) { this.tiep(); return true; } if (b.k === 'gap') this.tra(1); else if (b.k === 'xep') { if (this.xep.cau.length) this.tra(this.xep.cau.map(c => c.w)); } else if (b.k === 'go' || b.k === 'so') { const e = $('#go'), t = e.value.trim(); if (!t) e.focus(); else this.tra(b.k === 'so' ? docGo(t) : t); } return true; }
-    if (this.xongB) return true; if (x === 'c') this.tra(+v); else if (x === 'g') { this.xep.cau.push(this.xep.xao[+v]); this.veXep(); ($('.khoghep button:not([disabled])') || $('[data-a="tiep"]')).focus(); } else if (x === 'b') { this.xep.cau.splice(+v, 1); this.veXep(); } else if (a === 'noi') this.noi(); return true;
+    if (a === 'tiep') { if (this.xongB) { this.tiep(); return true; } if (b.k === 'gap') this.tra(1); else if (b.k === 'xep') { if (this.xep.cau.length) this.tra(this.xep.cau.map(c => c.w)); } else if (b.k === 'gio') { if (Object.values(this.gio).some(Boolean)) this.tra({ ...this.gio }); } else if (b.k === 'go' || b.k === 'so') { const e = $('#go'), t = e.value.trim(); if (!t) e.focus(); else this.tra(b.k === 'so' ? docGo(t) : t); } return true; }
+    if (this.xongB) return true; if (x === '+' || x === '-') { this.gio[v] = clamp((this.gio[v] || 0) + (x === '+' ? 1 : -1), 0, 9); Au.p('ui'); this.veGio(); ($(`[data-a="${a}"]:not([disabled])`) || $(`[data-a="+:${v}"]`))?.focus({ preventScroll: true }); return true; } if (x === 'c') this.tra(+v); else if (x === 'g') { this.xep.cau.push(this.xep.xao[+v]); this.veXep(); ($('.khoghep button:not([disabled])') || $('[data-a="tiep"]')).focus(); } else if (x === 'b') { this.xep.cau.splice(+v, 1); this.veXep(); } else if (a === 'noi') this.noi(); return true;
   },
   noi() {
     const b = this.b, luot = this.luot, nut = (t, on) => { const e = $('[data-a="noi"]'); if (!e) return; e.classList.toggle('nghe', !!on); $('b', e).textContent = t; }, bao = (s, c = '') => { const e = $('.dap'); if (e) e.innerHTML = `<small class="${c}">${esc(s)}</small>`; };
@@ -103,8 +105,9 @@ Object.assign(Mini, {
   },
   hien(v, ok) {
     const b = this.b, D = UI.miniDap(b); if (UI.sc?.id !== 'mini') return; if (b.k === 'chon') $$('.chon3 button').forEach((e, j) => { const i = this.thu[j]; e.classList.add(i === 0 ? 'dung' : i === v ? 'sai' : 'mo'); if (i === 0 && !b.av && b.a[0][1]) e.insertAdjacentHTML('beforeend', `<small>${esc(b.a[0][1])}</small>`); });
+    if (b.k === 'gio') this.veGio();
     const c = $('.mnoi .cauen'), m = $('.mnoi .mvi'); if (c) c.hidden = false; if (m) m.hidden = !m.textContent; $$('#go,.ghep button,.mic,[data-a="doixep"]').forEach(e => { e.disabled = true; });
-    $('.dap').innerHTML = `<b class="${ok ? 'dg' : 'sg'}">${ok ? 'Đúng rồi' : 'Chưa đúng'}</b>${!ok && b.k !== 'chon' ? `<span lang="${b.k === 'so' ? 'vi' : 'en'}">${esc(b.k === 'so' ? D[1] : D[0])}</span>` : ''}${b.why && !ok && b.why !== b.vi ? `<small>${esc(b.why)}</small>` : ''}`;
+    $('.dap').innerHTML = `<b class="${ok ? 'dg' : 'sg'}">${ok ? 'Đúng rồi' : 'Chưa đúng'}</b>${!ok && b.k === 'chon' && b.a[v]?.[2] ? `<span lang="en">${esc(b.a[v][2])}</span>` : ''}${!ok && b.k !== 'chon' && b.k !== 'gio' ? `<span lang="${b.k === 'so' ? 'vi' : 'en'}">${esc(b.k === 'so' ? D[1] : D[0])}</span>` : ''}${b.why && !ok && b.why !== b.vi ? `<small>${esc(b.why)}</small>` : ''}`;
     const t = $('[data-a="tiep"]'); t.disabled = false; t.textContent = 'Tiếp'; t.focus(); t.scrollIntoView({ block: 'nearest' });
   }
 });

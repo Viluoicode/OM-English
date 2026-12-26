@@ -20,6 +20,9 @@ const tuBo = (gd, cd, s) => { for (const d of s.trim().split('\n')) tu(gd, cd, .
 const KICH = {};
 const kich = (mini, gd, id, o) => { (KICH[mini] = KICH[mini] || []).push({ id, gd, ...o }); };
 
+// chọn kịch bản hợp giai đoạn: thường lấy loại mới nhất, thỉnh thoảng gặp lại loại cũ
+function kichHop(mini, gd, loc = () => true) { const L = KICH[mini].filter(k => k.gd <= gd && loc(k)), m = Math.max(...L.map(k => k.gd)); return pick(Math.random() < .7 ? L.filter(k => k.gd === m) : L); }
+
 // n từ mới chưa gặp: giai đoạn thấp trước, trộn chủ đề, tối đa 3 từ một chủ đề
 function tuMoi(n) {
   const max = giaiDoan(), L = Object.values(ITEMS).filter(i => i.g === 'tu' && i.gd <= max && !Save.d.it[i.id]).map(i => [i, i.gd * 10 + Math.random()]).sort((a, b) => a[1] - b[1]).map(x => x[0]), out = [], dem = {};
