@@ -127,6 +127,22 @@ const PAX = {
     skin: '#e6a77c', hair: '#b5522b', top: '#e9e4d6', pant: '#7b6a4a', short: 1, sleeve: .02, tattoo: 1, shoe: '#6b4630', w: 1.14, helmet: ['#23212b', '#ff5a36'], face: { beard: '#b5522b', brow: 1.4, nose: 1.15, wide: 1.04, iris: '#3f7f5a' },
     hairFn(k, h) { cap(k, h, 1.03); k.geo(new T3.TorusGeometry(.168, .028, 7, 20), k.mat(0, .075, -.01, 1, 1.02, 1, Math.PI / 2 - .12), '#d8362b'); k.ball(.02, .04, -.2, .035, .03, .03, '#d8362b'); k.limb([.02, .04, -.2], [.06, -.08, -.23], .022, .01, '#d8362b'); },
     extra(k, P) { const z = P.chest[2], y = P.chest[1]; k.ball(0, y + .02, z - .24, .2, .3, .14, '#c65a2a'); k.limb([-.2, y + .27, z - .26], [.2, y + .27, z - .26], .07, .07, '#4b7a4d'); k.ball(0, y - .1, z - .36, .14, .12, .06, '#8d3b1c'); for (const x of [-1, 1]) k.limb([x * .12, y + .14, z + .04], [x * .15, y - .14, z + .08], .024, .024, '#8d3b1c'); k.torus(0, y + .06, z + .06, .09, .007, '#3a2a2a', { rx: 1 }); k.ball(0, y + .0, z + .145, .018, .026, .01, '#fff3d6'); }
+  },
+  priya: {
+    skin: '#b87a4c', hair: '#1c1318', top: '#8a4fc0', dress: '#8a4fc0', sleeve: .6, shoe: '#d9a13a', w: .97, helmet: ['#ff8fb8', '#fff1d0'], face: { lash: 1, lip: '#b3304a', brow: 1.05, eye: 1.1, iris: '#3a2016', glass: '#6a2f2a' },
+    hairFn(k, h) { cap(k, h, 1.05); for (const x of [-1, 1]) { k.limb([x * .145, .02, -.02], [x * .16, -.2, 0], .055, .05, h); k.limb([x * .16, -.2, 0], [x * .13, -.36, .03], .05, .02, h); } k.ball(0, -.14, -.12, .15, .2, .07, h); k.ball(0, .068, .158, .009, .009, .005, '#d7263d'); },
+    extra(k, P) { const z = P.chest[2], y = P.chest[1], X = -P.hip[0] - .24, hy = P.hip[1] + .02, hz = P.hip[2] + .03; k.torus(0, y + .11, z + .045, .1, .016, '#f2c14a', { rx: 1.1 }); k.limb([.12, y + .14, z + .08], [.02, y - .03, z + .165], .016, .016, '#a81f2a'); k.limb([.02, y - .03, z + .165], [-.13, hy + .16, hz + .13], .016, .016, '#a81f2a'); k.limb([-.13, hy + .16, hz + .13], [X, hy + .12, hz + .02], .016, .016, '#a81f2a'); k.box(X, hy - .1, hz, .11, .2, .28, '#dc3340'); k.box(X, hy + .03, hz, .13, .08, .3, '#a81f2a'); k.ball(X - .066, hy + .03, hz, .012, .022, .022, '#ffd34a'); }
+  },
+  olu: {
+    skin: '#74452c', hair: '#17110f', top: '#f07a1e', pant: '#f07a1e', shoe: '#f4f4f0', w: 1.12, helmet: ['#2f8f5a', '#ffffff'], face: { beard: '#17110f', brow: 1.35, nose: 1.2, wide: 1.03, iris: '#2b1722' },
+    hairFn(k, h) { cap(k, h, .99); },
+    extra(k, P) { const z = P.chest[2], y = P.chest[1]; k.limb([0, y + .13, z + .11], [0, y - .16, z + .15], .009, .009, '#ffffff', { cap: 0 }); for (const x of [-1, 1]) { k.limb([x * .15, y + .13, z + .06], [x * .16, y - .15, z + .08], .012, .012, '#ffffff', { cap: 0 }); k.limb([x * .06, y + .16, z + .06], [0, y, z + .145], .007, .007, '#2a2028', { cap: 0 }); } k.torus(0, y - .02, z + .15, .02, .008, '#ffd34a', { ts: 10 }); // còi
+      const X = -P.el[0] - .06, Y = P.el[1] - .07, Q = P.el[2] + .05; k.ball(X, Y, Q, .125, .125, .125, '#fbfbf6'); for (const [a, b] of [[0, 0], [1.25, .5], [-1.25, .5], [2.5, .2], [-2.5, .2], [.6, -.8], [-.6, -.8], [0, 1.3]]) k.ball(X + Math.sin(a) * Math.cos(b) * .1, Y + Math.sin(b) * .1, Q + Math.cos(a) * Math.cos(b) * .1, .036, .036, .036, '#1c1820', { low: 1 }); }
+  },
+  marie: {
+    skin: SKIN.a, hair: '#b9bcc4', top: '#c8202f', pant: '#2a2d3a', shoe: '#1c1720', w: .98, helmet: ['#f4f0e4', '#c8202f'], face: { lash: 1, lip: '#c01f35', brow: .9, iris: '#4f7f8a', blush: '#f2a08c', eye: 1.02, browC: '#7f828c' },
+    hairFn(k, h) { cap(k, h, 1.05); for (const x of [-1, 1]) k.ball(x * .148, -.06, .01, .045, .12, .085, h); k.ball(0, -.06, -.11, .14, .13, .08, h); if (!k.hat) { k.ball(.03, .165, -.02, .19, .05, .185, '#22202a', { rz: -.16 }); k.limb([.04, .2, -.02], [.05, .24, -.02], .012, .008, '#22202a'); } },
+    extra(k, P) { const z = P.chest[2], y = P.chest[1]; k.torus(0, P.neck[1] + .01, P.neck[2] + .015, .085, .03, '#f4f0e4', { rx: 1.45 }); for (const x of [-1, 1]) k.limb([x * .09, y + .15, z + .05], [x * .1, y - .04, z + .15], .014, .014, '#2a2028'); k.box(0, y - .13, z + .18, .24, .15, .1, '#23212b'); k.box(0, y + .02, z + .18, .09, .045, .08, '#23212b'); k.cyl(0, y - .125, z + .28, .062, .068, .14, '#3a3844', { rx: Math.PI / 2 }); k.torus(0, y - .055, z + .35, .058, .01, '#d9d4c4', { ts: 16 }); k.ball(0, y - .055, z + .345, .05, .05, .012, '#7fc6ee'); k.ball(.09, y + .025, z + .18, .018, .01, .018, '#dc3340', { low: 1 }); for (let i = 0; i < 2; i++) k.ball(0, y - .27 - i * .06, z + .15, .012, .012, .008, '#f0d58a'); }
   }
 };
 const driverSpec = (o = {}) => ({

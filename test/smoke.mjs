@@ -1,9 +1,9 @@
 // Mở dist/index.html, để bot có sẵn trong game (XO.auto) chạy hết một cuốc.
-// Dùng: node test/smoke.mjs [cung] [kiểu bài]   ví dụ: node test/smoke.mjs quan1 tien
+// Dùng: node test/smoke.mjs [cung] [kiểu bài] [khách]   ví dụ: node test/smoke.mjs quan1 tien olu
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
-const [map = 'kenh', kind = 'tien'] = process.argv.slice(2);
+const [map = 'kenh', kind = 'tien', who = 'emma'] = process.argv.slice(2);
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
 const errors = [];
@@ -17,13 +17,13 @@ try {
   if (!await page.evaluate(() => !!window.READY)) throw new Error('Game did not boot: ' + errors.join('; '));
   await page.screenshot({ path: new URL('menu.png', import.meta.url).pathname });
 
-  await page.evaluate(async ([map, kind]) => {
+  await page.evaluate(async ([map, kind, who]) => {
     XO.hold = true; XO.auto = true; // tự bấm từng khung hình thay cho requestAnimationFrame
     Object.assign(XO.Save.d, { seen: 1, bang: 3 });
     Object.assign(XO.Save.d.set, { q: 'nhe', kieu: kind });
     if (map !== XO.M.id) await XO.G.doi(map, () => {});
-    XO.UI.hide(); XO.G.begin('emma', 1);
-  }, [map, kind]);
+    XO.UI.hide(); XO.G.begin(who, 1);
+  }, [map, kind, who]);
 
   // tối đa 6 phút trong game, mỗi lượt 2 giây
   for (let i = 0; i < 180; i++) {
@@ -39,5 +39,5 @@ try {
 } finally {
   await browser.close();
 }
-console.log(map, kind, result, errors.length ? errors : 'no page errors');
+console.log(map, kind, who, result, errors.length ? errors : 'no page errors');
 if (result?.screen !== 'kq' || errors.length) process.exit(1);

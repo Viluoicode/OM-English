@@ -30,6 +30,7 @@ node test/smoke.mjs quan1 goi
 
 - Routes: `kenh` `quan1` `cholon` `phoco` `hoguom` `tapthe` `dalat` `hoian` `hue`
 - Exercises: `goi` (find the caller), `giao` (food delivery), `hai` (two stops), `doi` (change of mind), `tien` (giving change)
+- Passengers (optional third word): `emma` `brown` `kenji` `sofia` `jack` `priya` `olu` `marie`
 
 ## Structure
 
