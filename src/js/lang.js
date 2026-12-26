@@ -10,6 +10,8 @@ item('duong', 'downhill', 'go down the hill', 'đi xuống dốc', 'Go down the 
 item('duong', 'top', 'at the top of the hill', 'ở đỉnh dốc', 'Turn right at the top of the hill.', 'Lên tới đỉnh dốc thì rẽ phải.');
 item('duong', 'bottom', 'at the bottom of the hill', 'ở chân dốc', 'Turn left at the bottom of the hill.', 'Xuống tới chân dốc thì rẽ trái.');
 item('duong', 'then2', 'and then', 'rồi sau đó', 'Take the first left, and then turn right at the next corner.', 'Rẽ trái ở ngã đầu tiên, rồi rẽ phải ở góc đường tới.');
+item('duong', 'cauqua', 'cross the bridge', 'đi qua cầu', 'Cross the bridge, then turn left.', 'Qua cầu rồi rẽ trái.');
+item('duong', 'cautruoc', 'before the bridge', 'trước khi lên cầu', "Don't cross the bridge. Turn right just before it.", 'Đừng qua cầu. Rẽ phải ngay trước cầu.');
 item('duong', 'left', 'turn left', 'rẽ trái', 'Turn left at the next corner.', 'Rẽ trái ở góc đường tới.');
 item('duong', 'right', 'turn right', 'rẽ phải', 'Turn right at the next corner.', 'Rẽ phải ở góc đường tới.');
 item('duong', 'straight', 'go straight', 'đi thẳng', 'Keep going straight.', 'Cứ đi thẳng.');
@@ -27,6 +29,7 @@ item('vitri', 'onleft', 'on the left', 'bên tay trái', "It's on the left.", 'C
 item('vitri', 'front', 'in front of', 'ngay trước', 'Stop in front of the cinema.', 'Dừng ngay trước rạp phim.');
 item('vitri', 'justpast', 'just past', 'vừa qua khỏi', "It's just past the pharmacy.", 'Đi qua khỏi nhà thuốc một chút là tới.');
 item('vitri', 'justbefore', 'just before', 'ngay trước khi tới', 'Stop just before the hotel.', 'Dừng ngay trước khi tới khách sạn.');
+item('vitri', 'across', 'across from', 'đối diện', "It's across from the school.", 'Chỗ đó đối diện trường học.');
 item('vitri', 'corner', 'at the corner', 'ở góc đường', 'Turn right at the next corner.', 'Rẽ phải ở góc đường tới.');
 
 // ---------- Yêu cầu giữa đường: phải làm đúng bằng tay lái ----------
@@ -159,21 +162,29 @@ function guide(route, k, lv, dest) {
     if (lv > 2 && ord > 1 && ord < 4) out.push({ en: `Don't turn yet. Take the ${ORD[ord]} ${T}.`, vi: `Khoan rẽ. Rẽ ${DV[T]} ở ngã ${ORDV[ord]}.`, items: [t, ORD[ord]], w: 2 });
   }
   if (M.cao && m === k + 1) { const h = Road.doc(a, n), tiep = c === undefined ? 0 : Road.doc(n, c); if (h >= 1.5) { out.push({ en: `Go up the hill, then ${turnE}.`, vi: `Lên dốc rồi ${turnV}.`, items: [t, 'uphill'], w: 9 }); if (tiep < .5) out.push({ en: `${cap1(turnE)} at the top of the hill.`, vi: `Lên tới đỉnh dốc thì ${turnV}.`, items: [t, 'top'], w: 9 }); } else if (h <= -1.5) { out.push({ en: `Go down the hill, then ${turnE}.`, vi: `Xuống dốc rồi ${turnV}.`, items: [t, 'downhill'], w: 9 }); if (tiep > -.5) out.push({ en: `${cap1(turnE)} at the bottom of the hill.`, vi: `Xuống tới chân dốc thì ${turnV}.`, items: [t, 'bottom'], w: 9 }); } }
+  // cung Huế: rẽ ngay sau cầu hoặc ngay trước cầu
+  if (M.cau2) {
+    if (Road.qua(a, n)) out.push({ en: `Cross the bridge, then ${turnE}.`, vi: `Qua cầu rồi ${turnV}.`, items: [t, 'cauqua'], w: 14 });
+    else if (c !== undefined && Road.qua(n, c)) out.push({ en: `Don't cross the bridge. ${cap1(turnE)} just before it.`, vi: `Đừng qua cầu. ${viTruoc(turnV)} ngay trước cầu.`, items: [t, 'cautruoc'], w: 14 });
+  }
   if (!out.length) return goOn(k); // xa quá, chưa có mốc nào để tả
   let s = 0; for (const o of out) { o.w *= 1 + Math.max(...o.items.map(i => weak(i))); s += o.w; } let r = Math.random() * s, o = out[0]; for (const q of out) { if ((r -= q.w) <= 0) { o = q; break; } }
-  // cung Hội An: dặn luôn hai ngã rẽ liền nhau, người chơi phải nhớ vế sau
+  // cung Hội An và Huế: dặn luôn hai ngã rẽ liền nhau, người chơi phải nhớ vế sau
   if (M.b2 && lv > 1 && m + 2 <= last && Math.random() < .65) { const t2 = Road.turn(route[m], route[m + 1], route[m + 2]); if (t2 === 'left' || t2 === 'right') { const e2 = `, and then turn ${t2} at the next corner.`; return { ...o, en: o.en.replace(/\.$/, e2), vi: o.vi.replace(/\.$/, `, rồi rẽ ${DV[t2]} ở góc đường tới.`), type: 'turn', t, m, two: { t: t2, e: e2 } }; } }
   return { ...o, type: 'turn', t, m };
 }
+const viTruoc = s => s[0].toUpperCase() + s.slice(1);
 const goOn = k => ({ ...pick([{ en: 'Go straight.', vi: 'Đi thẳng.' }, { en: 'Keep going straight.', vi: 'Cứ đi thẳng tiếp.' }]), items: ['straight'], type: 'straight', m: k + 1 });
+// địa điểm nằm ngay bên kia đường so với mặt tiền f
+function doiDien(f) { const o = (Road.fronts[ekey(f.a, f.b)] || []).find(q => q.lm !== f.lm && Math.hypot(q.x - f.x, q.z - f.z) < (q.lm.full || f.lm.full ? 27 : 16) && (q.side !== f.side)); return o && o.lm; }
 function finalLine(route, k, lv, dest) {
-  const last = route.length - 1, a = route[last - 1], b = route[last], f = dest.f, l = f.lm, sd = Road.sideOf(f, a, b), far = last - 1 > k, S1 = `It's on the ${sd}.`, S1v = `${l.vi[0].toUpperCase() + l.vi.slice(1)} ở bên ${DV[sd]}.`, on = sd === 'left' ? 'onleft' : 'onright', L = 'lm.' + l.id;
+  const last = route.length - 1, a = route[last - 1], b = route[last], f = dest.f, l = f.lm, sd = Road.sideOf(f, a, b), far = last - 1 > k, dd = M.cau2 && lv > 1 && doiDien(f), S1 = dd ? `It's across from ${the(dd)}.` : `It's on the ${sd}.`, S1v = `${viTruoc(l.vi)} ${dd ? `đối diện ${dd.vi}` : `ở bên ${DV[sd]}`}.`, on = dd ? 'across' : sd === 'left' ? 'onleft' : 'onright', L = 'lm.' + l.id;
   if (far && lv === 1) return { en: 'Go straight.', vi: 'Đi thẳng.', items: ['straight'], type: 'straight', m: last - 1 };
   const pre = far ? ['Go straight. ', 'Đi thẳng. '] : ['', ''];
   if (dest.kind === 'past') return { en: `${pre[0]}Stop just past ${the(l)}.`, vi: `${pre[1]}Dừng lại khi vừa qua khỏi ${l.vi}.`, items: ['justpast', L], type: 'stop', m: last };
   if (dest.kind === 'before') return { en: `${pre[0]}Pull over just before ${the(l)}.`, vi: `${pre[1]}Tấp vào ngay trước khi tới ${l.vi}.`, items: ['justbefore', 'pull', L], type: 'stop', m: last };
   if (lv === 1) return { en: `Stop at ${the(l)}, please. ${S1}`, vi: `Dừng ở ${l.vi} giúp tôi. ${S1v}`, items: [L, on], type: 'stop', m: last };
-  return { ...pick([{ en: `${pre[0]}Pull over in front of ${the(l)}. ${S1}`, vi: `${pre[1]}Tấp vào trước ${l.vi}. ${S1v}`, items: ['pull', 'front', L, on] }, { en: `${pre[0]}You'll see ${the(l)} on the ${sd}. Stop there, please.`, vi: `${pre[1]}Bạn sẽ thấy ${l.vi} bên ${DV[sd]}. Dừng ở đó nhé.`, items: [L, on] }]), type: 'stop', m: last };
+  return { ...pick([{ en: `${pre[0]}Pull over in front of ${the(l)}. ${S1}`, vi: `${pre[1]}Tấp vào trước ${l.vi}. ${S1v}`, items: ['pull', 'front', L, on] }, { en: `${pre[0]}You'll see ${the(l)} on the ${sd}. Stop there, please.`, vi: `${pre[1]}Bạn sẽ thấy ${l.vi} bên ${DV[sd]}. Dừng ở đó nhé.`, items: [L, sd === 'left' ? 'onleft' : 'onright'] }]), type: 'stop', m: last };
 }
 
 // ---------- Lưu tiến độ và ôn lại theo khoảng cách ----------

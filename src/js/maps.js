@@ -31,7 +31,11 @@ const LMD = {
   library: { w: 17, en: 'library', ipa: '/ˈlaɪ.brer.i/', vi: 'thư viện' },
   garden: { full: 1, en: 'flower garden', ipa: '/ˈflaʊ.ɚ ˌɡɑːr.dən/', vi: 'vườn hoa' },
   tailor: { w: 14, en: 'tailor shop', ipa: '/ˈteɪ.lɚ ˌʃɑːp/', vi: 'tiệm may' },
-  lantern: { w: 14, en: 'lantern shop', ipa: '/ˈlæn.tɚn ˌʃɑːp/', vi: 'tiệm lồng đèn' }
+  lantern: { w: 14, en: 'lantern shop', ipa: '/ˈlæn.tɚn ˌʃɑːp/', vi: 'tiệm lồng đèn' },
+  citadel: { full: 1, sz: [2, 2], en: 'citadel', ipa: '/ˈsɪt̬.ə.del/', vi: 'Đại Nội' },
+  flag: { full: 1, en: 'flag tower', ipa: '/ˈflæɡ ˌtaʊ.ɚ/', vi: 'cột cờ' },
+  pagoda: { full: 1, en: 'pagoda', ipa: '/pəˈɡoʊ.də/', vi: 'tháp chùa' },
+  hat: { w: 14, en: 'hat shop', ipa: '/ˈhæt ˌʃɑːp/', vi: 'tiệm nón' }
 };
 
 const TENHN = ['TẠP HOÁ BÀ LAN', 'SỬA XE ANH TÚ', 'CẮT TÓC NAM', 'ÁO DÀI THU HÀ', 'ĐIỆN NƯỚC HÙNG', 'KÍNH MẮT SÁNG', 'IN PHUN SỐ 7', 'VẢI LỤA TƠ TẰM', 'SƠN BẢ MINH', 'SỬA KHOÁ PHỐ', 'GIẶT LÀ SẠCH', 'ĐỒNG HỒ CỔ', 'CHĂN GA ẤM', 'GỐM SỨ PHỐ CỔ', 'ĐỒ CHƠI TRĂNG', 'ĐÀN NHỊ ĐÀN BẦU', 'MAY COM LÊ', 'XE ĐẠP CŨ'];
@@ -39,6 +43,7 @@ const TENCL = ['TẠP HOÁ CHÚ XỒI', 'SỬA XE A LỦNG', 'HỚT TÓC PHÁT',
 
 const TENDL = ['TẠP HOÁ CÔ THÔNG', 'SỬA XE DỐC CAO', 'CẮT TÓC SƯƠNG MAI', 'ÁO LEN CÔ BA', 'ĐIỆN NƯỚC ĐỒI', 'MẮT KÍNH SƯƠNG', 'IN ẢNH KỶ NIỆM', 'LEN SỢI ẤM', 'SƠN NHÀ PHỐ NÚI', 'SỬA KHOÁ DỐC', 'GIẶT SẤY KHÔ', 'ĐỒNG HỒ XƯA', 'CHĂN LEN DÀY', 'GỐM ĐẤT ĐỒI', 'THÚ BÔNG DÂU TÂY', 'ĐÀN GỖ THÔNG', 'THUÊ ÁO KHOÁC', 'XE ĐẠP ĐÔI'];
 const TENHA = ['TẠP HOÁ BÀ BỐN', 'SỬA XE CHÚ NĂM', 'HỚT TÓC PHỐ HỘI', 'ÁO DÀI LỤA HOÀI', 'ĐÈN ĐIỆN CẨM', 'MẮT KÍNH HOÀI', 'IN TRANH KHẮC GỖ', 'VẢI LỤA MÃ CHÂU', 'SƠN MÀI PHỐ CỔ', 'SỬA KHOÁ CẦU', 'GIẶT ỦI BẾN SÔNG', 'ĐỒNG HỒ PHỐ HỘI', 'GỐI THÊU TAY', 'GỐM THANH HÀ', 'TÒ HE ĐẤT NUNG', 'ĐÀN TRANH HOÀI', 'THUÊ ÁO DÀI', 'XE ĐẠP THUÊ'];
+const TENHUE = ['TẠP HOÁ O GÁI', 'SỬA XE MỆ TƯ', 'HỚT TÓC VĨ DẠ', 'ÁO DÀI TÍM HUẾ', 'ĐIỆN NƯỚC KIM LONG', 'MẮT KÍNH HƯƠNG', 'IN TRANH LÀNG SÌNH', 'VẢI LỤA GIA HỘI', 'SƠN MÀI CỐ ĐÔ', 'SỬA KHOÁ AN CỰU', 'GIẶT ỦI BẾN NGỰ', 'ĐỒNG HỒ XƯA', 'CHĂN GỐI THÊU', 'GỐM PHƯỚC TÍCH', 'DIỀU GIẤY CỐ ĐÔ', 'ĐÀN CA HUẾ', 'THUÊ CỔ PHỤC', 'XE ĐẠP BẾN SÔNG'];
 
 // lm: địa điểm [ô ngang, ô dọc, mặt, lệch]; cut: đoạn đường cấm xe, biến thành phố đi bộ; mid: dải giữa phố
 const MAPS = {
@@ -84,9 +89,16 @@ const MAPS = {
     mid: { t: 'hoai', w: 15, cross: [1, 3, 6], cau: 4 }, cut: [[3, 0, 3, 1], [4, 1, 4, 2], [5, 5, 5, 6], [2, 4, 2, 5]], trees: ['giay', 'cau', 'bang', 'giay'], strings: ['0,2,1,2', '2,2,3,2', '3,2,4,2', '4,2,5,2', '1,3,2,3', '2,3,3,3', '3,3,4,3', '4,3,5,3', '5,3,6,3', '3,1,4,1', '2,1,3,1', '3,4,4,4', '1,4,2,4', '3,1,3,2', '3,2,3,3', '1,2,1,3', '4,4,5,4'],
     lights: [[1, 1], [3, 1], [5, 1], [2, 2], [6, 2], [1, 3], [3, 3], [6, 4], [3, 4], [1, 5], [4, 5], [5, 6], [3, 6]],
     lm: { school: [0, 0], bakery: [1, 0, 'S', 14], museum: [2, 0], bus: [4, 0, 'S', -13], post: [5, 0, 'S', 13], hospital: [6, 0], tailor: [0, 1, 'S', 14], temple: [1, 1], lantern: [2, 1, 'S', -14], market: [3, 1], cafe: [4, 1, 'S', 14], bank: [5, 1, 'S', -13], book: [6, 1, 'S', 14], noodle: [0, 2, 'S', -14], resto: [2, 2, 'S', 14], flower: [4, 2, 'S', -14], hotel: [5, 2, 'S', 13], pharmacy: [1, 4, 'S', -14], cinema: [3, 4, 'S', 13], garden: [5, 4], library: [2, 5, 'N', 13], park: [0, 5], super: [3, 5, 'S', -13], police: [4, 5, 'S', 13], theater: [6, 5], church: [5, 6], gas: [2, 6, 'N', -13] }
+  },
+  // cau2: khách chỉ đường theo cây cầu và tả nơi đến "đối diện" chỗ nào; tt: ngã có cầu Trường Tiền
+  hue: {
+    city: 'hue', bang: 3, n: 8, vi: 'Cố đô Huế', kv: 'Đại Nội, sông Hương, cầu', mo: 'Đại Nội mái vàng bên bờ bắc, phố bên bờ nam. Khách hay chỉ đường qua cầu, nghe kỹ kẻo qua nhầm sông.', style: 'hue', seed: 1802, far: .25, sign: 'ĐÔNG BA', ten: TENHUE, nen: '#8fae68', b2: 1, cau2: 1,
+    mid: { t: 'huong', w: 17, cross: [1, 4, 6], tt: 4 }, cut: [[1, 0, 1, 1], [3, 5, 3, 6], [5, 4, 5, 5]], trees: ['phuong', 'cau', 'phuong', 'hoa'], strings: ['4,2,5,2', '3,5,4,5'],
+    lights: [[1, 2], [4, 2], [6, 2], [5, 1], [1, 3], [4, 3], [6, 3], [1, 4], [4, 4], [2, 5], [4, 5], [6, 5], [3, 6]],
+    lm: { bakery: [0, 0, 'S', 14], cafe: [1, 0, 'S', -14], citadel: [2, 0], bank: [4, 0, 'S', 13], museum: [5, 0], police: [6, 0, 'S', -13], pharmacy: [0, 1, 'N', -14], book: [1, 1, 'S', 14], flower: [4, 1, 'N', 14], post: [6, 1, 'S', 13], pagoda: [0, 2], hat: [1, 2, 'S', -14], flag: [2, 2], resto: [4, 2, 'S', 14], market: [5, 2], noodle: [6, 2, 'S', -14], tailor: [0, 4, 'S', -14], hotel: [1, 4, 'S', 13], school: [2, 4], cinema: [3, 4, 'S', -13], bus: [4, 4, 'S', 13], hospital: [5, 4], theater: [6, 4], super: [1, 5, 'N', 13], library: [2, 5, 'N', 13], gas: [3, 5, 'S', -13], church: [4, 5], station: [0, 6, 'N', 13], park: [5, 6] }
   }
 };
-const CITY = { hcm: 'TP.HCM', hn: 'Hà Nội', dl: 'Đà Lạt', ha: 'Hội An' };
+const CITY = { hcm: 'TP.HCM', hn: 'Hà Nội', dl: 'Đà Lạt', ha: 'Hội An', hue: 'Huế' };
 
 // Kiểu nhà từng nơi. w: bề ngang nhà, fl: số tầng, big: nhà lớn xen kẽ
 const KIEU = {
@@ -97,7 +109,8 @@ const KIEU = {
   phap: { wall: ['#f2c14e', '#f0cd74', '#e9b04a', '#f6e2b2', '#efe6d0', '#dfc48a'], trim: ['#2f6b52', '#2a5f4c', '#3f7f63'], w: [4.2, 2], fl: [3, 2], ngoi: .55, hn: 1, big: { p: .5, w: [9, 4], n: 'villa' } },
   tt: { wall: ['#e3b64a', '#d8c79a', '#c9b27a', '#e6d3a4', '#b9c2ae', '#d99c5a', '#cfa88a'], trim: ['#2f6b52', '#3a6a7a', '#6b4a34', '#7a8a8e'], w: [3.6, 1.8], fl: [2, 3], ngoi: .35, hn: 1, big: { p: .62, w: [18, 6], n: 'tapthe' } },
   dl: { wall: ['#f3e3c2', '#e9c79a', '#f0d9d0', '#c9d8d0', '#e8b89a', '#f6efe0', '#d9c4a8'], trim: ['#7a3f2a', '#3f6b58', '#5a4a6b', '#8a4a3a'], w: [4.6, 2.2], fl: [2, 2], ngoi: 1, moi: 'dl', big: { p: .5, w: [9, 4], n: 'nhaDoi' } },
-  ha: { wall: ['#f0b52e', '#f5c750', '#e8a62a', '#f7d67a', '#eab84f', '#f2be3e'], trim: ['#5a3420', '#2f6b62', '#6b4a2c', '#3f7f9a'], w: [4, 2], fl: [1, 2.3], ngoi: 1, moi: 'ha' }
+  ha: { wall: ['#f0b52e', '#f5c750', '#e8a62a', '#f7d67a', '#eab84f', '#f2be3e'], trim: ['#5a3420', '#2f6b62', '#6b4a2c', '#3f7f9a'], w: [4, 2], fl: [1, 2.3], ngoi: 1, moi: 'ha' },
+  hue: { wall: ['#f1dfae', '#e6c988', '#d9c3e2', '#f4ead2', '#cfd6b4', '#e9b98f', '#c7b0d6'], trim: ['#5f3a78', '#6b3a24', '#3f6b52', '#8a2f26'], w: [4.4, 2.2], fl: [1, 2.1], ngoi: 1, moi: 'hue', big: { p: .38, w: [10, 3], n: 'nhaRuong' } }
 };
 
 const GIO = { sang: 'Sáng sớm', trua: 'Giữa trưa', chieu: 'Chiều vàng', toi: 'Buổi tối' };

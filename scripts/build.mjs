@@ -7,9 +7,9 @@ const text = p => readFile(new URL(p, root), 'utf8');
 const b64 = async p => (await readFile(new URL(p, root))).toString('base64');
 
 // Thứ tự quan trọng: các file dùng chung một phạm vi, file sau dùng tên khai báo ở file trước.
-const MODULES = ['core', 'people', 'maps', 'city', 'dung', 'phomoi', 'lang', 'audio', 'game', 'hoc', 'noi', 'ui'];
+const MODULES = ['core', 'people', 'maps', 'city', 'dung', 'phomoi', 'hue', 'lang', 'audio', 'game', 'hoc', 'noi', 'ui'];
 // Ảnh chọn cung đường, tên trùng khoá trong MAPS (src/js/maps.js).
-const MAP_IMAGES = ['cholon', 'dalat', 'hoguom', 'hoian', 'kenh', 'phoco', 'quan1', 'tapthe'];
+const MAP_IMAGES = ['cholon', 'dalat', 'hoguom', 'hoian', 'hue', 'kenh', 'phoco', 'quan1', 'tapthe'];
 
 let fonts = await text('src/css/fonts.css');
 for (const [ref, file] of [...fonts.matchAll(/url\(\.\.\/\.\.\/(assets\/fonts\/[^)]+)\)/g)])

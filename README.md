@@ -28,7 +28,7 @@ Pick a route and an exercise after a build:
 node test/smoke.mjs quan1 goi
 ```
 
-- Routes: `kenh` `quan1` `cholon` `phoco` `hoguom` `tapthe` `dalat` `hoian`
+- Routes: `kenh` `quan1` `cholon` `phoco` `hoguom` `tapthe` `dalat` `hoian` `hue`
 - Exercises: `goi` (find the caller), `giao` (food delivery), `hai` (two stops), `doi` (change of mind), `tien` (giving change)
 
 ## Structure
@@ -43,6 +43,7 @@ node test/smoke.mjs quan1 goi
 | `src/js/city.js` | Roads, houses, landmarks, traffic, pedestrians |
 | `src/js/dung.js` | Buildings and scenery specific to each route |
 | `src/js/phomoi.js` | Đà Lạt and Hội An scenery |
+| `src/js/hue.js` | Huế scenery |
 | `src/js/lang.js` | English content and saved progress: **add new sentences here** |
 | `src/js/audio.js` | Music, sound effects, English voice |
 | `src/js/game.js` | Driving, camera, ride loop |

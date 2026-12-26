@@ -15,7 +15,7 @@ function napMap(id) {
   for (const k in M.lm) { const [x, z, s, o] = M.lm[k]; LM[k] = { ...LMD[k], sz: LMD[k].sz || [1, 1], b: [x, z], s, o }; }
   NN = M.n || 6; LIGHTS = new Set(M.lights.map(a => nid(...a))); Road.init();
 }
-const laHoai = () => M.mid?.t === 'hoai', laKenh = () => M.mid?.t === 'canal' || laHoai(), KW = () => M.mid?.w || 9.2, laRay = () => M.mid?.t === 'rail';
+const laHoai = () => M.mid?.t === 'hoai', laHuong = () => M.mid?.t === 'huong', laKenh = () => M.mid?.t === 'canal' || laHoai() || laHuong(), KW = () => M.mid?.w || 9.2, laRay = () => M.mid?.t === 'rail';
 
 // ---------- đồ thị đường ----------
 const Road = {
@@ -33,6 +33,7 @@ const Road = {
     }
   },
   dir(a, b) { return [Math.sign(ni(b) - ni(a)), Math.sign(nj(b) - nj(a))]; },
+  qua(a, b) { return laKenh() && Math.min(nj(a), nj(b)) === MJ() && nj(a) !== nj(b); }, // cạnh a-b là cây cầu
   // bên trái / phải khi đi a->b->c
   turn(a, b, c) { const d = this.dir(a, b), e = this.dir(b, c), r = [-d[1], d[0]]; const s = e[0] * r[0] + e[1] * r[1]; return s > 0 ? 'right' : s < 0 ? 'left' : (e[0] === d[0] && e[1] === d[1] ? 'straight' : 'back'); },
   next(a, b, t) { return this.adj[b].find(c => this.turn(a, b, c) === t); },
@@ -274,7 +275,7 @@ class City {
     for (let bz = 0; bz < N1; bz++) for (let bx = 0; bx < N1; bx++) {
       if (Road.cov.has(bx + ',' + bz)) { await step(); continue; }
       const k = new Kit(), cx = nx(bx) + S / 2, cz = nx(bz) + S / 2, full = Object.values(LM).find(l => l.full && l.b[0] === bx && l.b[1] === bz);
-      if (bz === MJ() && M.mid) laHoai() ? this.hoai(k, r, bx, cx) : laKenh() ? this.canal(k, r, bx, cx, row) : this.rail(k, r, bx, cx, row);
+      if (bz === MJ() && M.mid) laHoai() ? this.hoai(k, r, bx, cx) : laHuong() ? this.huong(k, r, bx, cx) : laKenh() ? this.canal(k, r, bx, cx, row) : this.rail(k, r, bx, cx, row);
       else if (full && (full.sz[0] > 1 || full.sz[1] > 1)) { const [w, h] = full.sz; k.at(cx + (w - 1) * S / 2, 0, cz + (h - 1) * S / 2, 0, () => { this.walk(k, (w - 1) * S / 2 + HB, (h - 1) * S / 2 + HB); k.at(0, .18, 0, 0, () => BUILD[full.id](k, r)); }); }
       else k.at(cx, 0, cz, 0, () => {
         this.walk(k, HB);
@@ -333,7 +334,7 @@ class City {
       if (i < NN - 1 && Road.adj[n].includes(nid(i + 1, j))) { q(x + S / 2, z, S - RW * 2, RW * 2, as, 0); for (let t = 0; t < 9; t++) q(x + 12 + t * 5, z, 2.4, .16, Y); }
       if (j < NN - 1) {
         const br = j === MJ() && laKenh(), has = Road.adj[n].includes(nid(i, j + 1));
-        if (br && has) laHoai() ? this.cauHoai(k, x, as, W, Y) : this.bridge(k, x, as, W, Y); else if (br && laHoai()) this.bienSong(k, Rng(i * 7 + 5), x, i, as); else if (br) { for (const s of [-1, 1]) { q(x, s * 18, RW * 2, 18, as, 0); k.box(x, 0, s * 10, RW * 2, 1, .4, '#e8483a'); for (let a = 0; a < 5; a++) k.box(x - 4 + a * 2, .3, s * 10.22, .9, .5, .06, '#fff6e2', { rz: .5 }); k.quad(x, -1.3, 0, S * .16, 18.4, '#3f8f96', { rx: -Math.PI / 2, to: 'ground', g: 3 }); k.box(x, -2.4, s * 9.1, RW * 2, 2.42, .5, '#b9a68a'); } }
+        if (br && has) laHoai() ? this.cauHoai(k, x, as, W, Y) : laHuong() ? this.cauHuong(k, x, as, W, Y, i) : this.bridge(k, x, as, W, Y); else if (br && (laHoai() || laHuong())) this.bienSong(k, Rng(i * 7 + 5), x, i, as); else if (br) { for (const s of [-1, 1]) { q(x, s * 18, RW * 2, 18, as, 0); k.box(x, 0, s * 10, RW * 2, 1, .4, '#e8483a'); for (let a = 0; a < 5; a++) k.box(x - 4 + a * 2, .3, s * 10.22, .9, .5, .06, '#fff6e2', { rz: .5 }); k.quad(x, -1.3, 0, S * .16, 18.4, '#3f8f96', { rx: -Math.PI / 2, to: 'ground', g: 3 }); k.box(x, -2.4, s * 9.1, RW * 2, 2.42, .5, '#b9a68a'); } }
         else if (has) { q(x, z + S / 2, RW * 2, S - RW * 2, as, 0); for (let t = 0; t < 9; t++) q(x, z + 12 + t * 5, .16, 2.4, Y); }
       }
       // vạch qua đường và đèn giao thông
@@ -352,7 +353,7 @@ class City {
     if (w0 < 10) k.box(x, -.2, 0, RW * 2 + 1, 1.5, 17, '#d8c69c'); else for (const z of [-10, -5, 0, 5, 10]) k.box(x, -2.4, z, RW * 2 + 1, 2.3 + Road.h(x, z), 1.3, '#b9a98a'); for (const s of [-1, 1]) { for (const z of w0 < 10 ? [0] : [-10, 0, 10]) k.geo(new T3.TorusGeometry(w0 < 10 ? 5.4 : 4.6, .55, 7, 18, Math.PI), k.mat(x + s * (RW + .35), -1.3, z, 1, w0 < 10 ? .52 : .46, 1, 0, Math.PI / 2, 0), '#f3e6c4'); for (const z of w0 < 10 ? [-13.4, 13.4] : [-19, 19]) { k.box(x + s * (RW + .25), h(z), z, .9, 2.4, .9, '#f7dc8e'); k.ball(x + s * (RW + .25), h(z) + 2.75, z, .4, .45, .4, '#ffe9a8', { g: 3 }); } }
     k.quad(x, -1.29, 0, RW * 2, w0 < 10 ? 18.4 : w0 * 2, w0 < 10 ? '#3f8f96' : '#2f7f96', { rx: -Math.PI / 2, to: 'ground', g: 3 });
   }
-  farCity(add, r) { if (M.nui) return this.nuiXa(r); const k = new Kit(), DAT = M.nen || '#a8a090', w0 = KW(); for (let i = 0; i < 70; i++) { const a = i / 70 * TAU, d = nx(NN - 1) + 76 + r() * 60, h = (14 + r() * r() * 62) * M.far, w = 12 + r() * 16; if (M.river && Math.sin(a) > .35 && r() < .3) continue; k.box(Math.cos(a) * d, 0, Math.sin(a) * d, w, h, w, pickR(r, ['#c9b8c4', '#d8c2b8', '#b8c4d0', '#e0cdb8']), { ry: a }); for (let y = 4; y < h - 3; y += 3.4) k.box(Math.cos(a) * d, y, Math.sin(a) * d, w + .3, 1.2, w + .3, '#8f93ab', { ry: a, g: .8 }); } if (laKenh()) for (const s of [-1, 1]) k.quad(0, -.08, s * (w0 + 20) / 2, 760, 20.2 - w0, DAT, { rx: -Math.PI / 2 }); else k.quad(0, -.08, 0, 700, 60, '#a8a090', { rx: -Math.PI / 2 }); for (const s of [-1, 1]) { k.quad(0, -.08, s * 190, 760, 340, DAT, { rx: -Math.PI / 2, to: 'ground', g: 1 }); } if (laKenh()) for (const s of [-1, 1]) k.quad(s * (nx(NN - 1) + 95), -1.3, 0, 190, w0 * 2, '#3f8f96', { rx: -Math.PI / 2, to: 'ground', g: 3 }); const m = k.build(this.mats, false); m.traverse(o => o.castShadow = false); this.g.add(m); }
+  farCity(add, r) { if (M.nui) return this.nuiXa(r); if (laHuong()) this.nuiNgu(Rng(9)); const k = new Kit(), DAT = M.nen || '#a8a090', w0 = KW(); for (let i = 0; i < 70; i++) { const a = i / 70 * TAU, d = nx(NN - 1) + 76 + r() * 60, h = (14 + r() * r() * 62) * M.far, w = 12 + r() * 16; if (M.river && Math.sin(a) > .35 && r() < .3) continue; k.box(Math.cos(a) * d, 0, Math.sin(a) * d, w, h, w, pickR(r, ['#c9b8c4', '#d8c2b8', '#b8c4d0', '#e0cdb8']), { ry: a }); for (let y = 4; y < h - 3; y += 3.4) k.box(Math.cos(a) * d, y, Math.sin(a) * d, w + .3, 1.2, w + .3, '#8f93ab', { ry: a, g: .8 }); } if (laKenh()) for (const s of [-1, 1]) k.quad(0, -.08, s * (w0 + 20) / 2, 760, 20.2 - w0, DAT, { rx: -Math.PI / 2 }); else k.quad(0, -.08, 0, 700, 60, '#a8a090', { rx: -Math.PI / 2 }); for (const s of [-1, 1]) { k.quad(0, -.08, s * 190, 760, 340, DAT, { rx: -Math.PI / 2, to: 'ground', g: 1 }); } if (laKenh()) for (const s of [-1, 1]) k.quad(s * (nx(NN - 1) + 95), -1.3, 0, 190, w0 * 2, '#3f8f96', { rx: -Math.PI / 2, to: 'ground', g: 3 }); const m = k.build(this.mats, false); m.traverse(o => o.castShadow = false); this.g.add(m); }
   crowds(r) {
     LO.ct = false;
     const mk = (fn, max) => { const k = new Kit(); fn(k); const g = k.build(this.mats).children[0].geometry, m = new T3.InstancedMesh(g, this.mats.crowd, max); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; const iP = new T3.InstancedBufferAttribute(new Float32Array(max * 2), 2); iP.setUsage(T3.DynamicDrawUsage); g.setAttribute('iP', iP); m.instanceMatrix.setUsage(T3.DynamicDrawUsage); m.setColorAt(0, new T3.Color('#fff')); m.iP = iP; m.count = 0; this.g.add(m); return m; };

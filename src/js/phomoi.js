@@ -32,6 +32,7 @@ function giayHoa(k, r, x, y, z, w) { for (let i = 0; i < 9; i++) nut(k, x + (r()
 
 // ---------- Mái và mặt tiền nhà thường ----------
 function nhaMoi(k, r, x, w, d, H, fl, tr, far) {
+  if (ST.moi === 'hue') return nhaHue(k, r, x, w, d, H, fl, tr, far);
   if (ST.moi === 'dl') {
     const c = pickR(r, ['#9c3f34', '#7a3a3a', '#5f4a56', '#a8553a', '#4f6a62']), h = 2.6 + w * .28; k.prism(x, H + .3, -d / 2, w + .5, h, d + .8, .2, d + .6, c); k.prism(x, H + .3, .06, w - .3, h - .3, .3, .1, .3, '#f6ead0'); k.box(x, H + .9, .24, .9, 1.1, .08, r() < .7 ? '#ffd789' : '#38546b', { g: r() < .7 ? 1.1 : 0 }); k.box(x, H + .8, .28, 1.1, .1, .16, tr);
     for (const s of [-1, 1]) k.limb([x + s * (w / 2 + .2), H + .35, .42], [x, H + h + .3, .42], .09, .09, '#fff6e2', { cap: 0, seg: 5 });

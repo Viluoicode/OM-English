@@ -19,7 +19,7 @@ try {
 
   await page.evaluate(async ([map, kind]) => {
     XO.hold = true; XO.auto = true; // tự bấm từng khung hình thay cho requestAnimationFrame
-    Object.assign(XO.Save.d, { seen: 1, bang: 2 });
+    Object.assign(XO.Save.d, { seen: 1, bang: 3 });
     Object.assign(XO.Save.d.set, { q: 'nhe', kieu: kind });
     if (map !== XO.M.id) await XO.G.doi(map, () => {});
     XO.UI.hide(); XO.G.begin('emma', 1);

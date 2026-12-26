@@ -3,7 +3,7 @@
 
 // ---------- Bằng lái ----------
 // sao: tổng sao, cau: số câu đã thuộc (đúng nhiều lần, ở ít nhất hai ngày khác nhau)
-const BANG = [{ n: 'Tập lái' }, { n: 'Bằng 1', sao: 15, cau: 10, map: 'dalat' }, { n: 'Bằng 2', sao: 40, cau: 25, map: 'hoian' }];
+const BANG = [{ n: 'Tập lái' }, { n: 'Bằng 1', sao: 15, cau: 10, map: 'dalat' }, { n: 'Bằng 2', sao: 40, cau: 25, map: 'hoian' }, { n: 'Bằng 3', sao: 80, cau: 45, map: 'hue' }];
 const thuoc = id => { const q = Save.d.it[id]; return !!q && !!ITEMS[id] && q.l >= 3 && (q.d || 0) >= 2; };
 const soThuoc = () => Object.keys(Save.d.it).filter(thuoc).length;
 const khoaMap = k => (MAPS[k].bang || 0) > Save.d.bang;
@@ -180,5 +180,12 @@ function deThi(h) {
   { const [a, b, c] = hai(); out.push({ h: 'khách muốn ghé đâu trước?', en: `Stop at the ${a.en} first, then take me to the ${b.en}.`, its: ['bt.hai'], a: [a.vi, b.vi, c.vi].map(viHoa) }); }
   { const [a, b, c] = hai(); out.push({ h: 'giờ khách muốn tới đâu?', en: `Forget the ${b.en}. Actually, take me to the ${a.en} instead.`, its: ['bt.doi'], a: [a.vi, b.vi, c.vi].map(viHoa) }); }
   if (h > 1) { const t = pick(['left', 'right']), o = t === 'left' ? 'right' : 'left'; out.unshift({ h: 'đi thế nào?', en: `Go up the hill, then turn ${t}.`, its: ['uphill', t], a: [`Lên dốc rồi rẽ ${DV[t]}`, `Xuống dốc rồi rẽ ${DV[t]}`, `Lên dốc rồi rẽ ${DV[o]}`] }); }
+  if (h > 2) { // Bằng 3: câu dài hơn, luôn có đủ ba câu về cầu, đối diện và hai ngã rẽ liền
+    const t = pick(['left', 'right']), o = t === 'left' ? 'right' : 'left', [a, b, c] = hai(), M3 = [
+      Math.random() < .5 ? { h: 'đi thế nào?', en: `Cross the bridge, then turn ${t}.`, its: ['cauqua', t], a: [`Qua cầu rồi rẽ ${DV[t]}`, `Rẽ ${DV[t]} trước khi lên cầu`, `Qua cầu rồi rẽ ${DV[o]}`] } : { h: 'đi thế nào?', en: `Don't cross the bridge. Turn ${t} just before it.`, its: ['cautruoc', t], a: [`Rẽ ${DV[t]} ngay trước cầu`, `Qua cầu rồi rẽ ${DV[t]}`, `Rẽ ${DV[o]} ngay trước cầu`] },
+      { h: 'chỗ đó ở đâu?', en: `Pull over in front of the ${a.en}. It's across from the ${b.en}.`, its: ['across', 'front'], a: [`Trước ${a.vi}, đối diện ${b.vi}`, `Trước ${b.vi}, đối diện ${a.vi}`, `Trước ${a.vi}, đối diện ${c.vi}`] },
+      { h: 'rẽ theo thứ tự nào?', en: `Go past the ${c.en}, take the second ${t}, and then turn ${o} at the next corner.`, its: ['then2', 'second'], a: [`Ngã ${DV[t]} thứ hai, rồi rẽ ${DV[o]}`, `Ngã ${DV[o]} thứ hai, rồi rẽ ${DV[t]}`, `Ngã ${DV[t]} đầu tiên, rồi rẽ ${DV[o]}`] }];
+    return tron([...M3, ...tron(out).slice(0, 7)]);
+  }
   for (const id of tron(['left', 'after', 'before', 'lights', 'pull', 'front'])) { if (out.length >= 10) break; if (!out.some(q => q.en === ITEMS[id].ex)) out.push(nghia(ITEMS[id])); } return tron(out).slice(0, 10);
 }
