@@ -6,7 +6,7 @@
 
 | Đợt | Kế hoạch | Nhánh | Trạng thái |
 |---|---|---|---|
-| 1 | [Khung mini game, Hỏi đường, Vé số](superpowers/plans/2026-12-26-ielts-dot-1.md) | `dot-1` | đang làm |
+| 1 | [Khung mini game, Hỏi đường, Vé số](superpowers/plans/2026-12-26-ielts-dot-1.md) | `dot-1` | chờ duyệt |
 | 2 | [Mục tiêu ngày, Đi chợ, Hàng rong](superpowers/plans/2026-12-26-ielts-dot-2.md) | `dot-2` | chưa làm |
 | 3 | [Từ chối khéo, Cà phê vỉa hè](superpowers/plans/2026-12-26-ielts-dot-3.md) | `dot-3` | chưa làm |
 | 4 | [Sự cố, Radio và bảng tin](superpowers/plans/2026-12-26-ielts-dot-4.md) | `dot-4` | chưa làm |
@@ -58,4 +58,9 @@ Một lỗi sửa 3 lần chưa xong: ghi vào mục "Nhật ký" bên dưới (
 - Mỗi lệnh kiểm tra nên xong trong khoảng một phút; các test độc lập chạy song song, tối đa 4 trình duyệt cùng lúc.
 
 ## Nhật ký
-(chưa có)
+**Đợt 1 (2026-12-26), chờ duyệt.** Khác kế hoạch ở ba chỗ:
+- Bài thi Bằng 1 có 10 câu từ vựng (kế hoạch ghi 8), để 10 câu dạng cũ + 10 = 20.
+- Menu chính chia hai cột, vì bảy nút xếp một cột tràn màn hình cao 720.
+- `tao()` nhận thêm lựa chọn của ván và trả được `{ nv, buoc }`, vì mỗi kịch bản có người khác nhau.
+
+Việc cho đợt 2: Bằng 2 vẫn cần 25 câu, thấp hơn Bằng 1 (30), phải nâng lên khi có nội dung giai đoạn 2.

@@ -14,7 +14,7 @@ npm run build
 
 This writes `dist/index.html`, one self-contained file. Open it in a browser to play.
 
-The smoke test opens the game in Chromium and lets the built-in bot finish one ride *(bot tự chạy một cuốc)*:
+`npm test` builds, then checks the word list, old saves, every mini game, speaking practice and two full bot rides, up to four at a time *(bot tự chạy hai cuốc)*:
 
 ```bash
 npm install
@@ -26,6 +26,16 @@ Pick a route and an exercise after a build:
 
 ```bash
 node test/smoke.mjs quan1 goi
+```
+
+Check one mini game part, or only the content:
+
+```bash
+node test/mini.mjs duong1 veso
+```
+
+```bash
+npm run check
 ```
 
 - Routes: `kenh` `quan1` `cholon` `phoco` `hoguom` `tapthe` `dalat` `hoian` `hue`
@@ -46,10 +56,15 @@ node test/smoke.mjs quan1 goi
 | `src/js/phomoi.js` | Đà Lạt and Hội An scenery |
 | `src/js/hue.js` | Huế scenery |
 | `src/js/lang.js` | English content and saved progress: **add new sentences here** |
+| `src/js/giaidoan.js` | The five learning stages, vocabulary and scenario registries |
+| `src/js/nd1.js` | Stage 1 words: **add vocabulary here** |
 | `src/js/audio.js` | Music, sound effects, English voice |
 | `src/js/game.js` | Driving, camera, ride loop |
 | `src/js/hoc.js` | Licences, exams, ride exercises, "Ôn 3 phút", adaptive difficulty |
 | `src/js/noi.js` | Speaking practice: microphone, word-by-word scoring |
+| `src/js/mini.js` | Mini game engine, "Đời phố" and "Từ hôm nay" |
+| `src/js/mg-duong.js` | Mini game: giving directions from a map |
+| `src/js/mg-veso.js` | Mini game: interpreting for a lottery ticket seller |
 | `src/js/ui.js` | Screens, keyboard/touch input, startup |
 | `assets/` | Fonts and route pictures |
 | `vendor/three.min.js` | Three.js r160, unmodified |
@@ -58,6 +73,12 @@ node test/smoke.mjs quan1 goi
 The JS files are **not** ES modules. They share one scope and are joined in the order listed in `scripts/build.mjs`, so a file can use names from the files before it.
 
 > Các file dùng chung một phạm vi, nên thứ tự ghép rất quan trọng. Thêm file mới thì thêm tên vào `MODULES`.
+
+## Adding a mini game
+
+Call `Mini.dk(id, { ten, mo, gd, nv, tao })`. `tao(gd)` returns a list of steps and the engine shows, reads aloud, scores and saves them. Step kinds: `gap` (meet a word), `chon` (choose), `xep` (reorder), `go` (type), `so` (number), `noi` (speak). In `chon`, the first answer is the correct one; the game shuffles them.
+
+> Mini game mới chỉ cần khai báo danh sách bước, phần hiện và chấm đã có sẵn.
 
 ## Speaking practice
 

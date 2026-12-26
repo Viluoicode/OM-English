@@ -74,5 +74,57 @@ async function hoc(ten) {
     assert.deepEqual(g.errors, []); console.log('ok học', ten);
   } finally { await g.dong(); }
 }
-const PHAN = { hoc: () => hoc('pc'), hocdt: () => hoc('dt'), khung: () => khung('pc'), khungdt: () => khung('dt'), noi };
-const chon = process.argv.slice(2); await Promise.all((chon.length ? chon : Object.keys(PHAN)).map(k => PHAN[k]()));
+// chỉ đường: tự đi theo câu tiếng Anh trên lưới đường, không dùng lại hàm của game
+async function duong(ten, cung) {
+  const g = await mo({ viewport: co[ten], touch: ten === 'dt' }), p = g.page;
+  try {
+    for (const m of cung) {
+      const loi = await p.evaluate(m => {
+        XO.napMap(m); const E = new Set(Object.keys(XO.Road.E)), N = XO.M.n || 6, co = (a, b) => E.has(a < b ? a + '-' + b : b + '-' + a), D = [[1, 0], [0, 1], [-1, 0], [0, -1]], SO = { first: 1, second: 2, third: 3, fourth: 4 };
+        const qua = (n, d) => { const i = n % N + D[d][0], j = (n / N | 0) + D[d][1]; return i < 0 || j < 0 || i >= N || j >= N || !co(n, j * N + i) ? -1 : j * N + i; };
+        const theo = (at, d, s) => { // trả [cạnh mới, hướng]
+          const re = /left/.test(s) ? 3 : 1, k = /next corner/.test(s) ? 0 : SO[/the (\w+) (left|right)/.exec(s)[1]]; let n = at[1], c = 0;
+          for (let q = 0; q < 9; q++) { const t = qua(n, (d + re) % 4); if (t >= 0) c++; if (k === 0 ? 1 : c === k && t >= 0) return t < 0 ? null : [[n, t], (d + re) % 4]; const th = qua(n, d); if (th < 0) return null; n = th; } return null; };
+        const loi = [], dai = {};
+        for (let q = 0; q < 200; q++) {
+          const R = XO.loDiBo(); if (!R) { loi.push('không có lộ trình'); break; } const { nodes, dest, cau } = R; dai[cau.length - 1] = (dai[cau.length - 1] || 0) + 1; let at = [nodes[0], nodes[1]], d = D.findIndex(v => v[0] === Math.sign(nodes[1] % N - nodes[0] % N) && v[1] === Math.sign((nodes[1] / N | 0) - (nodes[0] / N | 0)));
+          for (const c of cau.slice(0, -1)) { const r = theo(at, d, c.en); if (!r) { loi.push('cụt: ' + c.en); break; } for (const x of c.sai) { const y = theo(at, d, x.en); if (y && y[0].join() === r[0].join()) loi.push(`sai mà đúng: ${c.en} / ${x.en}`); } [at, d] = r; }
+          const c = cau.at(-1), f = dest.f, ke = (a, b) => (a === f.a && b === f.b) || (a === f.b && b === f.a); let q2 = 0; if (/straight/.test(c.en)) while (!ke(...at) && q2++ < 9) { const t = qua(at[1], d); if (t < 0) break; at = [at[1], t]; }
+          if (!ke(...at)) { loi.push('không tới: ' + cau.map(x => x.en).join(' ')); continue; } const A = XO.NP(at[0]), v = D[d], ben = (f.x - A[0]) * -v[1] + (f.z - A[1]) * v[0] > 0 ? 'right' : 'left'; if (!c.en.includes('your ' + ben)) loi.push('nhầm bên');
+          if (new Set([c, ...c.sai].map(x => x.en)).size !== 3 || (XO.veBanDo(nodes, dest).match(/class="co"/g) || []).length !== 1 || /class="lo"/.test(XO.veBanDo(nodes, dest))) loi.push('bản đồ');
+        } return [loi.length, loi.slice(0, 3), dai];
+      }, m); assert.equal(loi[0], 0, m + ': ' + loi[1].join(' | ')); console.log('ok đường', m, JSON.stringify(loi[2]));
+    }
+    if (ten !== 'x') { await p.evaluate(() => { XO.napMap(XO.G.city.id); XO.Mini.choi('hoiduong'); XO.step(3); }); await g.shot(`duong-${ten}-0`); await p.evaluate(() => { XO.Mini.tra(0); XO.Mini.tiep(); XO.step(2); }); await g.shot(`duong-${ten}-1`); assert.ok(await khungRong(p)); await p.evaluate(() => { XO.Mini.tra(1); }); await p.waitForTimeout(100); await g.shot(`duong-${ten}-2`); await choiHet(p, 'hoiduong'); }
+    assert.deepEqual(g.errors, []);
+  } finally { await g.dong(); }
+}
+// chơi đúng hết một game nhiều ván ở mọi mức khó
+const choiHet = async (p, id, n = 6) => { for (const gd of [1, 2, 3]) assert.deepEqual(await p.evaluate(([id, gd, n]) => { for (let q = 0; q < n; q++) { const M = XO.Mini; M.choi(id, { gd }); while (M.b) { if (!M.tra(M.dapAn())) return [id, gd, M.b]; M.tiep(); } if (M.kq.dung !== M.kq.tong) return M.kq; } return 0; }, [id, gd, n]), 0); };
+async function veso(ten) {
+  const g = await mo({ viewport: co[ten], touch: ten === 'dt' }), p = g.page;
+  try {
+    const loi = await p.evaluate(() => { const L = []; if (XO.KICH.veso.length < 10 || XO.KICH.hoiduong.length < 12) L.push('thiếu kịch bản'); for (const k of XO.KICH.hoiduong) for (const i of k.its) if (!XO.ITEMS[i]) L.push(k.id + ' ' + i);
+      for (const k of XO.KICH.veso) { const c = d => k.buoc.filter(b => b.chieu === d).length, so = k.buoc.filter(b => b.k === 'so'); if (k.buoc.length !== 6 || c('kv') < 2 || c('vk') < 2 || so.length !== 1 || so[0].dung !== so[0].ve * 10) L.push(k.id); const S = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][so[0].ve]; if (!new RegExp(`\\b${S}\\b`, 'i').test(so[0].en)) L.push(k.id + ' số vé'); for (const b of k.buoc) { for (const i of b.its) if (!XO.ITEMS[i]) L.push(k.id + ' ' + i); if (b.a && (b.a.length !== 3 || new Set(b.a.map(x => x[0])).size !== 3)) L.push(k.id + ' đáp án'); if (b.k === 'xep' && b.du.some(x => b.cau.includes(x))) L.push(k.id + ' từ thừa'); } } return L; }); assert.deepEqual(loi, []);
+    await p.evaluate(() => { XO.Mini.choi('veso'); let q = 0; while (!XO.Mini.b.vn && q++ < 5) { XO.Mini.tra(XO.Mini.dapAn()); XO.Mini.tiep(); } XO.step(3); }); await g.shot('veso-' + ten); assert.ok(await khungRong(p)); await choiHet(p, 'veso', 8); assert.deepEqual(g.errors, []); console.log('ok vé số', ten);
+  } finally { await g.dong(); }
+}
+// gặp người: nút sau mỗi hai cuốc, và lời mời khi dạo phố
+async function pho(ten) {
+  const g = await mo({ viewport: co[ten], touch: ten === 'dt' }), p = g.page;
+  try {
+    for (const [n, co] of [[2, true], [3, false]]) assert.equal(await p.evaluate(n => { XO.Save.d.rides = n; XO.G.ride = { id: 'emma', stars: 3, log: [], fare: 20, tip: 0, turns: 1, wrong: 0, crash: 0, red: 0, help: 0 }; XO.UI.result(); const c = !!document.querySelector('[data-a="gap"]'); XO.UI.hide(); XO.G.ride = null; return c; }, n), co);
+    await p.evaluate(() => { XO.G.home(); XO.G.free(); XO.G.tr.a = []; XO.step(3); });
+    const ke = i => p.evaluate(i => { const G = XO.G, P = G.nguoi[i], b = G.bike, s = P.g.position, h = P.y0 + 2.1; b.x = s.x + Math.cos(h) * 2.4; b.z = s.z - Math.sin(h) * 2.4; b.yaw = h; b.v = 0; XO.step(3); return [!document.querySelector('#moi').hidden, G.nguoi.length, P.mini, Math.hypot(b.x - s.x, b.z - s.z)]; }, i);
+    const r = await ke(0); assert.deepEqual(r.slice(0, 2), [true, 2], JSON.stringify(r)); await p.evaluate(() => XO.step(20)); await g.shot('gap-' + ten);
+    await p.keyboard.press('KeyX'); assert.equal((await ke(0))[0], false); await p.evaluate(() => { XO.G.t += 58; }); assert.equal((await ke(0))[0], false); await p.evaluate(() => { XO.G.t += 3; }); assert.equal((await ke(0))[0], true);
+    await (ten === 'dt' ? p.tap('#moi [data-k="Enter"]') : p.keyboard.press('Enter')); await p.waitForTimeout(600); assert.deepEqual(await p.evaluate(() => [XO.G.state, XO.Mini.kq.id]), ['mini', r[2]]);
+    await p.evaluate(() => { XO.Mini.thoat(); XO.step(3); }); assert.deepEqual(await p.evaluate(() => [XO.G.state, !!XO.UI.sc, XO.G.nguoi.length, document.querySelector('#hud').hidden]), ['free', false, 2, false]);
+    await p.keyboard.press('Escape'); assert.equal(await p.evaluate(() => XO.G.state), 'pause'); await p.evaluate(() => { XO.G.leave(); }); assert.equal(await p.evaluate(() => XO.G.nguoi), null);
+    assert.deepEqual(g.errors, []); console.log('ok gặp người', ten);
+  } finally { await g.dong(); }
+}
+const PHAN = { pho: () => pho('pc'), phodt: () => pho('dt'), duong1: () => duong('pc', ['kenh', 'quan1', 'cholon', 'phoco', 'hoguom']), duong2: () => duong('dt', ['tapthe', 'dalat', 'hoian', 'hue']), veso: () => veso('pc'), vesodt: () => veso('dt'), hoc: () => hoc('pc'), hocdt: () => hoc('dt'), khung: () => khung('pc'), khungdt: () => khung('dt'), noi };
+// mở nhiều nhất bốn trình duyệt một lúc
+const chon = process.argv.slice(2), hang = chon.length ? chon : Object.keys(PHAN);
+await Promise.all([0, 1, 2, 3].map(async () => { while (hang.length) await PHAN[hang.shift()](); }));

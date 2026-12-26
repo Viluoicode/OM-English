@@ -74,7 +74,7 @@ Object.assign(Game.prototype, {
     if (s > 55 || Math.abs(this.sOn(R.nodes[0], R.nodes[1]) - s) > 1) { this.state = 'cho'; this.mood(-3); UI.wipe(() => { if (this.ride !== R) return; b.put(R.nodes[0], R.nodes[1], 5, 3.6); this.cut = 1; this.state = 'tim'; UI.toast('Hey! Over here!', 'Này! Tôi ở đây mà!', 'bad', 'Bạn chạy lố rồi, vòng lại từ đầu phố'); Voice.say(this.line.en, R.id, true); }); }
   },
   timXong(ok) { const R = this.ride; this.state = 'cho'; if (R.timE) R.timE.ok = ok; for (const i of R.timE?.items || []) learn(i, ok, !(R.timE.help > 1)); this.ghiBt('goi', ok); this.mood(ok ? 9 : 2); if (ok) R.good++; Au.p('good'); UI.toast("That's me!", 'Đúng tôi rồi!', 'good'); UI.viec(null); Voice.say("That's me! Thanks for finding me.", R.id); this.sleep(1.9).then(() => { if (this.ride === R && this.state === 'cho') { this.xoaNguoi(true); this.bike.put(R.nodes[0], R.nodes[1], 17, 3.6); this.setGuest(R.id); this.view = 'meet'; this.cut = 1; this.state = 'meet'; UI.hudKeys(false); this.meet(++this.mt || (this.mt = 1)); } }); },
-  xoaNguoi() { this.nguoi?.forEach(p => p.dispose()); this.nguoi = null; },
+  xoaNguoi() { this.moi?.(null); this.nguoi?.forEach(p => p.dispose()); this.nguoi = null; },
 
   // ----- 2. Giao đồ ăn: đúng túi, đúng nơi, đúng số nhà -----
   giaoDat() {
