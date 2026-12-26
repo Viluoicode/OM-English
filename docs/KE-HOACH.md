@@ -7,7 +7,7 @@
 | Đợt | Kế hoạch | Nhánh | Trạng thái |
 |---|---|---|---|
 | 1 | [Khung mini game, Hỏi đường, Vé số](superpowers/plans/2026-12-26-ielts-dot-1.md) | `dot-1` | xong |
-| 2 | [Mục tiêu ngày, Đi chợ, Hàng rong](superpowers/plans/2026-12-26-ielts-dot-2.md) | `dot-2` | đang làm |
+| 2 | [Mục tiêu ngày, Đi chợ, Hàng rong](superpowers/plans/2026-12-26-ielts-dot-2.md) | `dot-2` | chờ duyệt |
 | 3 | [Từ chối khéo, Cà phê vỉa hè](superpowers/plans/2026-12-26-ielts-dot-3.md) | `dot-3` | chưa làm |
 | 4 | [Sự cố, Radio và bảng tin](superpowers/plans/2026-12-26-ielts-dot-4.md) | `dot-4` | chưa làm |
 | 5 | [Cung Cần Thơ, Bằng 4](superpowers/plans/2026-12-26-ielts-dot-5.md) | `dot-5` | chưa làm |
@@ -49,7 +49,7 @@ Một lỗi sửa 3 lần chưa xong: ghi vào mục "Nhật ký" bên dưới (
 
 ## Ràng buộc chung cho mọi đợt
 - JS thường, dùng chung một phạm vi, thêm file phải thêm vào `MODULES` trong `scripts/build.mjs`. Không thêm thư viện chạy trong game.
-- `dist/index.html` tối đa 4 MB (hiện 1,66 MB).
+- `dist/index.html` tối đa 4 MB (hiện 1,81 MB).
 - Bản lưu cũ phải mở được: trường mới trong `Save.d` luôn có giá trị mặc định và được xử lý trong `Save.merge`.
 - Bản lưu JSON với đủ 1.500 mục phải dưới 200.000 ký tự.
 - Mọi thứ bấm được bằng chuột, phím và cảm ứng; nút cảm ứng cao từ 44px.
@@ -63,4 +63,8 @@ Một lỗi sửa 3 lần chưa xong: ghi vào mục "Nhật ký" bên dưới (
 - Menu chính chia hai cột, vì bảy nút xếp một cột tràn màn hình cao 720.
 - `tao()` nhận thêm lựa chọn của ván và trả được `{ nv, buoc }`, vì mỗi kịch bản có người khác nhau.
 
-Việc cho đợt 2: Bằng 2 vẫn cần 25 câu, thấp hơn Bằng 1 (30), phải nâng lên khi có nội dung giai đoạn 2.
+**Đợt 2 (2026-12-26), chờ duyệt.** Khác kế hoạch ở bốn chỗ:
+- Kịch bản giai đoạn 2 nằm ở `kb2.js`, tách khỏi `nd2.js`, vì chúng dùng hàm của `mg-veso.js` nên phải nạp sau.
+- Ôn 3 phút chỉ tính vào mục tiêu ngày khi làm từ 5 câu, để không bấm vào rồi thoát ngay.
+- Đi chợ có thể gặp ngoài phố, Hàng rong thì chỉ mở từ Đời phố vì bạn là người bán.
+- Trả giá thấp quá thì cô Ba từ chối lịch sự, câu đó tính sai nhưng ván vẫn đi tiếp.

@@ -3,7 +3,7 @@
 
 // ---------- Bằng lái ----------
 // sao: tổng sao, cau: số câu đã thuộc (đúng nhiều lần, ở ít nhất hai ngày khác nhau)
-const BANG = [{ n: 'Tập lái' }, { n: 'Bằng 1', sao: 15, cau: 30, mini: 3, map: 'dalat', de: 20, dau: 16 }, { n: 'Bằng 2', sao: 40, cau: 25, map: 'hoian' }, { n: 'Bằng 3', sao: 80, cau: 45, map: 'hue' }];
+const BANG = [{ n: 'Tập lái' }, { n: 'Bằng 1', sao: 15, cau: 30, mini: 3, map: 'dalat', de: 20, dau: 16 }, { n: 'Bằng 2', sao: 40, cau: 90, mini: 8, map: 'hoian', de: 20, dau: 16 }, { n: 'Bằng 3', sao: 80, cau: 45, map: 'hue' }];
 const thuoc = id => { const q = Save.d.it[id]; return !!q && !!ITEMS[id] && q.l >= 3 && (q.d || 0) >= 2; };
 const soThuoc = () => Object.keys(Save.d.it).filter(thuoc).length;
 const khoaMap = k => (MAPS[k].bang || 0) > Save.d.bang;
@@ -174,6 +174,17 @@ ${b ? `<h2>Để lấy ${b.n}, mở ${MAPS[b.map].vi}</h2>${vach(d.stars, b.sao,
 };
 
 // đề thi: chỉ hỏi những gì đã gặp ở các cung đang mở
+// nghe đoạn: [đoạn 2-3 câu, câu hỏi, ba đáp án (câu đầu đúng)]
+const DOAN = [
+  ['I was going to take the train. But it was full, so I took the night bus.', 'khách đi bằng gì?', ['Xe đêm', 'Tàu lửa', 'Máy bay']],
+  ['We stayed in a big hotel last year. This time we want something smaller and quieter.', 'lần này khách muốn chỗ thế nào?', ['Nhỏ và yên tĩnh hơn', 'Lớn hơn năm ngoái', 'Rẻ nhất phố']],
+  ['The market closes at six. The supermarket is open until ten, but it is more expensive.', 'nơi nào mở trễ hơn?', ['Siêu thị', 'Chợ', 'Hai nơi như nhau']],
+  ['My brother is a doctor. My sister was a teacher, but now she runs a cafe.', 'giờ chị của khách làm gì?', ['Mở quán cà phê', 'Dạy học', 'Bác sĩ']],
+  ['It rained all morning, so we stayed in. We are going to visit the museum this afternoon.', 'chiều nay khách định làm gì?', ['Đi bảo tàng', 'Ở trong phòng', 'Đi mua áo mưa']],
+  ['I ordered chicken noodles. The waiter brought beef, but it was delicious, so I ate it.', 'khách đã ăn gì?', ['Mì bò', 'Mì gà', 'Không ăn gì']],
+  ['Could you pick me up at half past seven? My meeting is at eight, and I do not want to be late.', 'mấy giờ đón khách?', ['Bảy giờ rưỡi', 'Tám giờ', 'Tám giờ rưỡi']],
+  ['I lost my wallet on Monday. A student found it and called me the next day.', 'ai tìm thấy cái ví?', ['Một sinh viên', 'Cảnh sát', 'Khách tự tìm thấy']]
+];
 function deThi(h) {
   const out = [], biet = g => tron(Object.keys(Save.d.it).filter(i => ITEMS[i] && g.includes(ITEMS[i].g)).map(i => ITEMS[i])), L = Object.values(LMD), hai = () => tron(L).slice(0, 4), so = () => pick([3, 4, 5, 6, 7, 8, 9]);
   const nghia = it => ({ h: 'câu này nghĩa là gì?', en: it.ex, its: [it.id], a: [it.exv, ...tron(Object.values(ITEMS).filter(i => i.g === it.g && i.exv !== it.exv)).slice(0, 2).map(i => i.exv)] });
@@ -192,7 +203,7 @@ function deThi(h) {
       { h: 'rẽ theo thứ tự nào?', en: `Go past the ${c.en}, take the second ${t}, and then turn ${o} at the next corner.`, its: ['then2', 'second'], a: [`Ngã ${DV[t]} thứ hai, rồi rẽ ${DV[o]}`, `Ngã ${DV[o]} thứ hai, rồi rẽ ${DV[t]}`, `Ngã ${DV[t]} đầu tiên, rồi rẽ ${DV[o]}`] }];
     return tron([...M3, ...tron(out).slice(0, 7)]);
   }
-  for (const id of tron(['left', 'after', 'before', 'lights', 'pull', 'front'])) { if (out.length >= 10) break; if (!out.some(q => q.en === ITEMS[id].ex)) out.push(nghia(ITEMS[id])); } const de = tron(out).slice(0, 10); if (h !== 1) return de;
-  // Bằng 1: thêm 10 câu từ vựng giai đoạn 1, ưu tiên từ đã gặp
-  const V = tron(Object.values(ITEMS).filter(i => i.g === 'tu' && i.gd === 1)).sort((a, b) => (Save.d.it[b.id] ? 1 : 0) - (Save.d.it[a.id] ? 1 : 0)).slice(0, 10); return tron([...de, ...V.map(nghia)]);
+  for (const id of tron(['left', 'after', 'before', 'lights', 'pull', 'front'])) { if (out.length >= 10) break; if (!out.some(q => q.en === ITEMS[id].ex)) out.push(nghia(ITEMS[id])); } const de = tron(out).slice(0, 10); if (h > 2) return de;
+  // Bằng 1 và 2: thêm 10 câu từ vựng của giai đoạn, ưu tiên từ đã gặp. Bằng 2 có 2 câu nghe cả đoạn
+  const V = tron(Object.values(ITEMS).filter(i => i.g === 'tu' && i.gd === h)).sort((a, b) => (Save.d.it[b.id] ? 1 : 0) - (Save.d.it[a.id] ? 1 : 0)).slice(0, 10); return tron([...(h === 2 ? [...tron(DOAN).slice(0, 2).map(d => ({ h: d[1], en: d[0], its: [], a: d[2] })), ...de.slice(0, 8)] : de), ...V.map(nghia)]);
 }

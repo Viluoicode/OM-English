@@ -58,6 +58,9 @@ npm run check
 | `src/js/lang.js` | English content and saved progress: **add new sentences here** |
 | `src/js/giaidoan.js` | The five learning stages, vocabulary and scenario registries |
 | `src/js/nd1.js` | Stage 1 words: **add vocabulary here** |
+| `src/js/nd2.js` | Stage 2 words, same format |
+| `src/js/kb2.js` | Stage 2 scenes for giving directions and lottery tickets |
+| `src/js/ngay.js` | Daily goals and streak |
 | `src/js/audio.js` | Music, sound effects, English voice |
 | `src/js/game.js` | Driving, camera, ride loop |
 | `src/js/hoc.js` | Licences, exams, ride exercises, "Ôn 3 phút", adaptive difficulty |
@@ -65,6 +68,8 @@ npm run check
 | `src/js/mini.js` | Mini game engine, "Đời phố" and "Từ hôm nay" |
 | `src/js/mg-duong.js` | Mini game: giving directions from a map |
 | `src/js/mg-veso.js` | Mini game: interpreting for a lottery ticket seller |
+| `src/js/mg-cho.js` | Mini game: market shopping (goods and prices in `HANG`) |
+| `src/js/mg-rong.js` | Mini game: street vendor (menu in `MONR`, stall levels in `SAP`) |
 | `src/js/ui.js` | Screens, keyboard/touch input, startup |
 | `assets/` | Fonts and route pictures |
 | `vendor/three.min.js` | Three.js r160, unmodified |
