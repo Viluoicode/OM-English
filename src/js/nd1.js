@@ -30,7 +30,7 @@ menu|menu|thực đơn|Can I see the menu, please?|Cho tôi xem thực đơn nh�
 order|order|gọi món|Are you ready to order?|Bạn gọi món được chưa?
 bill|bill|hoá đơn|Can I have the bill, please?|Cho tôi tính tiền nhé?
 ice|ice|đá lạnh|No ice for me, please.|Cho tôi không đá nhé.
-sugar|sugar|đường|Less sugar, please.|Cho tôi ít đường thôi.
+sugar|sugar|đường (để ăn)|Less sugar, please.|Cho tôi ít đường thôi.
 vegetables|vegetables|rau|I eat vegetables every day.|Ngày nào tôi cũng ăn rau.
 fruit|fruit|trái cây|This market has fresh fruit.|Chợ này có trái cây tươi.
 takeaway|to take away|mua mang đi|Two coffees to take away, please.|Cho tôi hai ly cà phê mang đi.

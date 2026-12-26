@@ -3,11 +3,13 @@
 
 // ---------- Bằng lái ----------
 // sao: tổng sao, cau: số câu đã thuộc (đúng nhiều lần, ở ít nhất hai ngày khác nhau)
-const BANG = [{ n: 'Tập lái' }, { n: 'Bằng 1', sao: 15, cau: 10, map: 'dalat' }, { n: 'Bằng 2', sao: 40, cau: 25, map: 'hoian' }, { n: 'Bằng 3', sao: 80, cau: 45, map: 'hue' }];
+const BANG = [{ n: 'Tập lái' }, { n: 'Bằng 1', sao: 15, cau: 30, mini: 3, map: 'dalat', de: 20, dau: 16 }, { n: 'Bằng 2', sao: 40, cau: 25, map: 'hoian' }, { n: 'Bằng 3', sao: 80, cau: 45, map: 'hue' }];
 const thuoc = id => { const q = Save.d.it[id]; return !!q && !!ITEMS[id] && q.l >= 3 && (q.d || 0) >= 2; };
 const soThuoc = () => Object.keys(Save.d.it).filter(thuoc).length;
 const khoaMap = k => (MAPS[k].bang || 0) > Save.d.bang;
-const duThi = () => { const b = BANG[Save.d.bang + 1]; return !!b && Save.d.stars >= b.sao && soThuoc() >= b.cau; };
+// số ván mini game đã qua
+const soQua = () => Object.values(Save.d.mini).reduce((s, m) => s + (m.qua || 0), 0);
+const duThi = () => { const b = BANG[Save.d.bang + 1]; return !!b && Save.d.stars >= b.sao && soThuoc() >= b.cau && soQua() >= (b.mini || 0); };
 
 // ---------- Độ khó tự chỉnh: tay từ -3 (đang đuối) tới 3 (rất vững) ----------
 const Hoc = {
@@ -128,21 +130,21 @@ const HOCUI = {
 
   // bảng bằng lái
   bang() {
-    G.view = 'menu'; const d = Save.d, b = BANG[d.bang + 1], c = soThuoc(), cho = b && d.thiAt === d.rides, vach = (n, m, t) => `<div class="vach"><span>${t}</span><div><i style="transform:scaleX(${clamp(n / m, 0, 1)})"></i></div><b>${Math.min(n, m)}/${m}</b></div>`;
-    this.show('blai', `<div class="bang rong"><h1>${BANG[d.bang].n}</h1><div class="cacbang">${BANG.map((x, i) => `<div class="tbang ${i <= d.bang ? 'co' : i === d.bang + 1 ? 'ke' : ''}"><i style="background-image:url(${window.ANH?.[x.map || 'kenh'] || ''})"></i><b>${x.n}</b><span>${i ? 'Mở ' + MAPS[x.map].vi : '6 cung TP.HCM và Hà Nội'}</span><em>${i <= d.bang ? 'đã có' : i === d.bang + 1 ? 'sắp tới' : 'chưa mở'}</em></div>`).join('')}</div>
-${b ? `<h2>Để lấy ${b.n}</h2>${vach(d.stars, b.sao, 'Sao từ khách')}${vach(c, b.cau, 'Câu đã thuộc')}<p class="nho">Một câu tính là đã thuộc khi bạn nghe đúng ít nhất 3 lần, trong 2 ngày khác nhau. Đủ hai mục thì được thi 10 câu, đúng 8 là đậu.</p>` : '<p>Bạn đã có đủ bằng hiện tại. Cứ chạy tiếp cho vững tay nghe.</p>'}
+    G.view = 'menu'; const d = Save.d, gd = giaiDoan(), b = BANG[d.bang + 1], c = soThuoc(), cho = b && d.thiAt === d.rides, vach = (n, m, t) => `<div class="vach"><span>${t}</span><div><i style="transform:scaleX(${clamp(n / m, 0, 1)})"></i></div><b>${Math.min(n, m)}/${m}</b></div>`;
+    this.show('blai', `<div class="bang rong"><h1>Lộ trình</h1><div class="lotrinh">${GD.slice(1).map(x => `<div class="gdoan ${x.n < gd ? 'co' : x.n === gd ? 'ke' : ''}"><small>Giai đoạn ${x.n}</small><b>${x.ten}</b><em>mục tiêu ~${x.band}</em><span>${x.hoc}</span><span><b>${x.map.join(', ')}</b></span><u>${x.n < gd ? 'đã qua' : x.n === gd ? 'đang học' : BANG[x.n - 1] ? 'cần ' + BANG[x.n - 1].n : 'sắp có'}</u></div>`).join('')}</div>
+${b ? `<h2>Để lấy ${b.n}, mở ${MAPS[b.map].vi}</h2>${vach(d.stars, b.sao, 'Sao từ khách')}${vach(c, b.cau, 'Câu đã thuộc')}${b.mini ? vach(soQua(), b.mini, 'Mini game đã qua') : ''}<p class="nho">Một câu tính là đã thuộc khi bạn đúng ít nhất 3 lần, trong 2 ngày khác nhau. Đủ hết thì được thi ${b.de || 10} câu, đúng ${b.dau || 8} là đậu.</p>` : `<p>Bạn đã có ${BANG[d.bang].n}. Giai đoạn 5 đang được làm, trong lúc chờ cứ học thêm từ mới và chơi mini game nhé.</p>`}<p class="nho">Mức ghi trên đây là mục tiêu của nội dung, không phải điểm thi IELTS.</p>
 <div class="hang"><button class="nut phu" data-a="ve" ${duThi() && !cho ? '' : 'data-auto'}>Quay lại</button>${b ? `<button class="nut" data-a="thi" ${duThi() && !cho ? 'data-auto' : 'disabled'}>${!duThi() ? 'Chưa đủ để thi' : cho ? 'Chạy một cuốc rồi thi lại' : 'Thi lấy ' + b.n}</button>` : ''}</div></div>`, { dim: 1, back: () => this.menu(), act: a => a === 'thi' ? this.thi() : this.menu() });
   },
-  // bài thi: 10 câu nghe, mỗi câu được nghe hai lần
+  // bài thi: 10 hoặc 20 câu nghe, mỗi câu được nghe hai lần
   thi() {
-    const hang = Save.d.bang + 1, Q = deThi(hang); let n = 0, right = 0; const sai = [];
+    const hang = Save.d.bang + 1, Q = deThi(hang), so = Q.length, can = BANG[hang].dau || 8; let n = 0, right = 0; const sai = [];
     const ask = () => {
       if (n >= Q.length) {
-        const dau = right >= 8, b = BANG[hang]; if (dau) { Save.d.bang = hang; Save.d.thiAt = -1; } else Save.d.thiAt = Save.d.rides; Save.put(); Au.p(dau ? 'win' : 'no');
-        return this.show('quiz', `<div class="bang rong on5">${dau ? `<div class="capbang"><img src="${G.faces.me}" alt=""><div><small>Giấy phép chạy xe ôm English</small><b>${b.n}</b><span>Đúng ${right}/10 câu. Mở cung ${MAPS[b.map].vi}.</span></div></div>` : `<h1>Đúng ${right}/10, chưa đậu</h1><p>Cần đúng 8 câu. Chạy thêm một cuốc rồi thi lại nhé.</p>`}<div class="muc">${sai.map((x, i) => `<div class="dong cau sai"><button class="nghe" data-a="n:${i}" aria-label="Nghe lại">${LOA}</button><div><b lang="en">${esc(x.en)}</b><span>Đáp án: ${esc(x.a[0])}</span></div><em>cần ôn</em></div>`).join('')}</div><div class="hang"><button class="nut phu" data-a="ve">Về menu</button>${dau ? `<button class="nut" data-a="di" data-auto>Chạy ${MAPS[b.map].vi}</button>` : ''}</div></div>`, { dim: 1, back: () => this.menu(), act: a => { if (a.startsWith('n:')) { Voice.say(sai[+a.slice(2)].en, 'emma'); return true; } if (a === 'di') { this.mp = b.map; return this.cung('pick'); } this.menu(); } });
+        const dau = right >= can, b = BANG[hang]; if (dau) { Save.d.bang = hang; Save.d.thiAt = -1; } else Save.d.thiAt = Save.d.rides; Save.put(); Au.p(dau ? 'win' : 'no');
+        return this.show('quiz', `<div class="bang rong on5">${dau ? `<div class="capbang"><img src="${G.faces.me}" alt=""><div><small>Giấy phép chạy xe ôm English</small><b>${b.n}</b><span>Đúng ${right}/${so} câu. Mở cung ${MAPS[b.map].vi}.</span></div></div>` : `<h1>Đúng ${right}/${so}, chưa đậu</h1><p>Cần đúng ${can} câu. Chạy thêm một cuốc rồi thi lại nhé.</p>`}<div class="muc">${sai.map((x, i) => `<div class="dong cau sai"><button class="nghe" data-a="n:${i}" aria-label="Nghe lại">${LOA}</button><div><b lang="en">${esc(x.en)}</b><span>Đáp án: ${esc(x.a[0])}</span></div><em>cần ôn</em></div>`).join('')}</div><div class="hang"><button class="nut phu" data-a="ve">Về menu</button>${dau ? `<button class="nut" data-a="di" data-auto>Chạy ${MAPS[b.map].vi}</button>` : ''}</div></div>`, { dim: 1, back: () => this.menu(), act: a => { if (a.startsWith('n:')) { Voice.say(sai[+a.slice(2)].en, 'emma'); return true; } if (a === 'di') { this.mp = b.map; return this.cung('pick'); } this.menu(); } });
       }
-      const q = Q[n], o = tron(q.a.map((t, i) => ({ t, ok: !i }))); let ok = null, con = 2; const say = () => { if (con < 1 && ok === null) return true; con--; Voice.say(q.en, q.who || 'brown'); const b = $('.nghelon b'); if (b && ok === null) b.textContent = con > 0 ? 'Nghe thêm lần nữa' : 'Hết lượt nghe'; return true; };
-      this.show('quiz', `<div class="bang rong on5"><h1>Câu ${n + 1}/10: ${q.h}</h1><button class="nghelon" data-a="nghe">${LOA}<b>Nghe</b></button><p class="cauen" lang="en" ${Voice.mode === 'text' ? '' : 'hidden'}>${esc(q.en)}</p><div class="chon3">${o.map((x, i) => `<button data-a="c:${i}" ${i ? '' : 'data-auto'}>${esc(x.t)}</button>`).join('')}</div><div class="hang"><button class="nut phu" data-a="bo">Bỏ thi</button><button class="nut" data-a="tiep" disabled>Câu tiếp</button></div></div>`, { dim: 1, back: () => this.bang(), act: a => { if (a === 'nghe') return say(); if (a === 'bo') return this.bang(); if (a === 'tiep') { n++; return ask(); } if (ok !== null) return true; const i = +a.slice(2); ok = o[i].ok; if (ok) right++; else sai.push(q); Au.p(ok ? 'good' : 'no'); for (const x of q.its || []) learn(x, ok, true); $$('.chon3 button').forEach((b, j) => b.classList.add(o[j].ok ? 'dung' : j === i ? 'sai' : 'mo')); const c = $('.cauen'); c.hidden = false; const t = $('[data-a="tiep"]'); t.disabled = false; t.focus(); return true; } }); say();
+      const q = this.cauThi = Q[n], o = tron(q.a.map((t, i) => ({ t, ok: !i }))); let ok = null, con = 2; const say = () => { if (con < 1 && ok === null) return true; con--; Voice.say(q.en, q.who || 'brown'); const b = $('.nghelon b'); if (b && ok === null) b.textContent = con > 0 ? 'Nghe thêm lần nữa' : 'Hết lượt nghe'; return true; };
+      this.show('quiz', `<div class="bang rong on5"><h1>Câu ${n + 1}/${so}: ${q.h}</h1><button class="nghelon" data-a="nghe">${LOA}<b>Nghe</b></button><p class="cauen" lang="en" ${Voice.mode === 'text' ? '' : 'hidden'}>${esc(q.en)}</p><div class="chon3">${o.map((x, i) => `<button data-a="c:${i}" ${i ? '' : 'data-auto'}>${esc(x.t)}</button>`).join('')}</div><div class="hang"><button class="nut phu" data-a="bo">Bỏ thi</button><button class="nut" data-a="tiep" disabled>Câu tiếp</button></div></div>`, { dim: 1, back: () => this.bang(), act: a => { if (a === 'nghe') return say(); if (a === 'bo') return this.bang(); if (a === 'tiep') { n++; return ask(); } if (ok !== null) return true; const i = +a.slice(2); ok = o[i].ok; if (ok) right++; else sai.push(q); Au.p(ok ? 'good' : 'no'); for (const x of q.its || []) learn(x, ok, true); $$('.chon3 button').forEach((b, j) => b.classList.add(o[j].ok ? 'dung' : j === i ? 'sai' : 'mo')); const c = $('.cauen'); c.hidden = false; const t = $('[data-a="tiep"]'); t.disabled = false; t.focus(); return true; } }); say();
     }; ask();
   },
 
@@ -190,5 +192,7 @@ function deThi(h) {
       { h: 'rẽ theo thứ tự nào?', en: `Go past the ${c.en}, take the second ${t}, and then turn ${o} at the next corner.`, its: ['then2', 'second'], a: [`Ngã ${DV[t]} thứ hai, rồi rẽ ${DV[o]}`, `Ngã ${DV[o]} thứ hai, rồi rẽ ${DV[t]}`, `Ngã ${DV[t]} đầu tiên, rồi rẽ ${DV[o]}`] }];
     return tron([...M3, ...tron(out).slice(0, 7)]);
   }
-  for (const id of tron(['left', 'after', 'before', 'lights', 'pull', 'front'])) { if (out.length >= 10) break; if (!out.some(q => q.en === ITEMS[id].ex)) out.push(nghia(ITEMS[id])); } return tron(out).slice(0, 10);
+  for (const id of tron(['left', 'after', 'before', 'lights', 'pull', 'front'])) { if (out.length >= 10) break; if (!out.some(q => q.en === ITEMS[id].ex)) out.push(nghia(ITEMS[id])); } const de = tron(out).slice(0, 10); if (h !== 1) return de;
+  // Bằng 1: thêm 10 câu từ vựng giai đoạn 1, ưu tiên từ đã gặp
+  const V = tron(Object.values(ITEMS).filter(i => i.g === 'tu' && i.gd === 1)).sort((a, b) => (Save.d.it[b.id] ? 1 : 0) - (Save.d.it[a.id] ? 1 : 0)).slice(0, 10); return tron([...de, ...V.map(nghia)]);
 }

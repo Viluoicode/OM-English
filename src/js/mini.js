@@ -47,13 +47,23 @@ const Mini = {
 const MINIUI = {
   phoPhuong() {
     G.view = 'menu'; const d = Save.d, gd = giaiDoan(), n = ngayMoi(), moi = tuMoi(d.set.tumoi).length;
-    this.show('pho', `<div class="bang rong"><h1>Đời phố</h1><button class="tuhn" data-a="tu" data-auto><b>Từ hôm nay</b><span>${n.tu ? `Hôm nay đã học ${n.tu} từ mới. ` : ''}${moi ? `Học thêm ${moi} từ` : 'Bạn đã gặp hết từ của giai đoạn này'}</span></button>
+    this.show('doipho', `<div class="bang rong"><h1>Đời phố</h1><button class="tuhn" data-a="tu" data-auto><b>Từ hôm nay</b><span>${n.tu ? `Hôm nay đã học ${n.tu} từ mới. ` : ''}${moi ? `Học thêm ${moi} từ` : 'Bạn đã gặp hết từ của giai đoạn này'}</span></button>
 <div class="minis">${Object.values(Mini.ds).filter(g => !g.hoc).map(g => { const mo = Mini.mo(g.id), k = d.mini[g.id]; return `<button data-a="g:${g.id}" class="mg ${mo ? '' : 'khoa'}" ${mo ? '' : 'disabled'}><b>${g.ten}</b><span>${g.mo}</span><em>${!mo ? 'Cần ' + BANG[g.gd - 1].n : k ? `Đã qua ${k.qua}/${k.n} ván` : 'Chưa chơi'}</em></button>`; }).join('')}${MGSAU.filter(g => !Mini.ds[g.id]).map(g => `<button class="mg khoa" disabled><b>${g.ten}</b><span>${g.mo}</span><em>${g.gd > gd ? `Cần ${BANG[g.gd - 1]?.n || 'Bằng ' + (g.gd - 1)}, sắp có` : 'Sắp có'}</em></button>`).join('')}</div>
 <div class="hang"><button class="nut phu" data-a="ve">Quay lại</button></div></div>`, { dim: 1, back: () => this.menu(), act: a => { if (a === 've') return this.menu(); if (a === 'tu') return this.tuHomNay(); const x = a.slice(2); this.wipe(() => Mini.choi(x)); } });
   }
 };
+// Từ hôm nay: cứ bốn từ thì gặp bốn thẻ, rồi hỏi lại ngay bốn từ đó
+Mini.dk('tumoi', { ten: 'Từ hôm nay', hoc: 1, gd: 1, nv: 'emma', tao() {
+  const L = tuMoi(Save.d.set.tumoi), B = [], kho = Object.values(ITEMS).filter(i => i.g === 'tu');
+  for (let i = 0; i < L.length; i += 4) {
+    const n = L.slice(i, i + 4); B.push(...n.map(t => ({ k: 'gap', tu: t.id })));
+    B.push(...tron(n).map((t, j) => j % 2 ? { k: 'go', h: `Gõ tiếng Anh: ${t.vi}`, vi: t.vi, dung: [t.en], its: [t.id], why: t.ex } : { k: 'chon', ai: 'emma', en: t.ex, vi: t.exv, h: `“${t.en}” nghĩa là gì?`, av: 1, a: [t, ...tron(kho.filter(x => x.vi !== t.vi && x.en !== t.en)).slice(0, 2)].map(x => [x.vi]), its: [t.id] }));
+  } return B;
+} });
+MINIUI.tuHomNay = function () { if (tuMoi(1).length) this.wipe(() => Mini.choi('tumoi')); else { this.on3(); } };
+
 // các mini game sẽ có ở những đợt sau, hiện sẵn để biết đường đi tiếp
-const MGSAU = [['dicho', 'Đi chợ', 'mua đúng món, hỏi giá, trả giá', 2], ['hangrong', 'Hàng rong', 'bán bánh mì, chè cho khách', 2], ['tuchoi', 'Từ chối khéo', 'nói không mà vẫn vui vẻ', 3], ['caphe', 'Cà phê vỉa hè', 'trò chuyện theo chủ đề', 3], ['suco', 'Xử lý sự cố', 'xe hỏng, khách quên đồ', 4], ['radio', 'Radio và bảng tin', 'nghe tin, đọc tin ngắn', 4]].map(([id, ten, mo, gd]) => ({ id, ten, mo, gd }));
+const MGSAU = [['hoiduong', 'Hỏi đường', 'nhìn bản đồ, chỉ đường cho khách', 1], ['veso', 'Vé số', 'phiên dịch cho cô bán vé số', 1], ['dicho', 'Đi chợ', 'mua đúng món, hỏi giá, trả giá', 2], ['hangrong', 'Hàng rong', 'bán bánh mì, chè cho khách', 2], ['tuchoi', 'Từ chối khéo', 'nói không mà vẫn vui vẻ', 3], ['caphe', 'Cà phê vỉa hè', 'trò chuyện theo chủ đề', 3], ['suco', 'Xử lý sự cố', 'xe hỏng, khách quên đồ', 4], ['radio', 'Radio và bảng tin', 'nghe tin, đọc tin ngắn', 4]].map(([id, ten, mo, gd]) => ({ id, ten, mo, gd }));
 
 Object.assign(MINIUI, {
   miniKq(K, g, ti) {
