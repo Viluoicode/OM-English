@@ -159,7 +159,47 @@ async function gd2() {
     assert.deepEqual(g.errors, []); console.log('ok giai đoạn 2');
   } finally { await g.dong(); }
 }
-const PHAN = { gd2, cho: () => cho('pc'), chodt: () => cho('dt'), rong: () => rong('pc'), rongdt: () => rong('dt'), pho: () => pho('pc'), phodt: () => pho('dt'), duong1: () => duong('pc', ['kenh', 'quan1', 'cholon', 'phoco', 'hoguom']), duong2: () => duong('dt', ['tapthe', 'dalat', 'hoian', 'hue']), veso: () => veso('pc'), vesodt: () => veso('dt'), hoc: () => hoc('pc'), hocdt: () => hoc('dt'), khung: () => khung('pc'), khungdt: () => khung('dt'), noi };
+// từ chối khéo: đủ ba mức, ba tầng, chấm 1 / 0,5 / 0
+async function tuchoi(ten) {
+  const g = await mo({ viewport: co[ten], touch: ten === 'dt' }), p = g.page;
+  try {
+    const loi = await p.evaluate(() => { const L = new Set(), K = XO.KICH.tuchoi; if (K.length < 20) L.add('thiếu'); for (const k of K) { if (k.tang.length !== 3) L.add(k.id); for (const t of k.tang) if (t.a.map(x => x[2]).join() !== 'kheo,cung,long' || t.a.some(x => !x[0] || !x[1]) || !t.vi) L.add(k.id + ' mức'); }
+      for (let q = 0; q < 300; q++) { const b = XO.Mini.ds.tuchoi.tao(3).buoc; if (b.length !== 6 || b.filter(x => x.k === 'thu').length !== 3 || new Set(b[3].a.map(x => x[0])).size !== 3) L.add('bước'); } return [...L]; }); assert.deepEqual(loi, []);
+    await p.evaluate(() => { XO.Save.d.bang = 2; XO.Mini.choi('tuchoi', { gd: 3 }); XO.step(3); }); await g.shot('tc1-' + ten); assert.ok(await khungRong(p));
+    const cham = async v => { await p.evaluate(() => { while (XO.Mini.b.k !== 'thu') { XO.Mini.tra(XO.Mini.dapAn()); XO.Mini.tiep(); } }); const t = await p.evaluate(() => XO.Mini.kq.dung); await p.click(`[data-a="c:${v}"]`); return [await p.evaluate(() => XO.Mini.kq.dung) - t, await p.innerText('.dap')]; };
+    const c = await cham(1); assert.equal(c[0], .5); assert.match(c[1], /Hiểu được, nhưng nghe thô/); assert.doesNotMatch(c[1], /Chưa đúng/); await g.shot('tc2-' + ten); assert.ok(await khungRong(p)); await p.evaluate(() => XO.Mini.tiep());
+    const l = await cham(2); assert.equal(l[0], 0); assert.match(l[1], /nhận lời/); await p.evaluate(() => XO.Mini.tiep()); assert.equal((await cham(0))[0], 1); await p.evaluate(() => { XO.Mini.tiep(); XO.Mini.tra(XO.Mini.dapAn()); XO.Mini.tiep(); });
+    assert.deepEqual(await p.evaluate(() => [XO.Mini.kq.dung, XO.Mini.kq.tien, XO.Save.d.money]), [4.5, 9, 9]); await choiHet(p, 'tuchoi', 6, [3, 4]); assert.deepEqual(g.errors, []); console.log('ok từ chối', ten);
+  } finally { await g.dong(); }
+}
+// cà phê: không micro vẫn đi hết bằng đồng hồ và danh sách tự kiểm
+async function caphe(ten) {
+  const g = await mo({ viewport: co[ten], touch: ten === 'dt' }), p = g.page;
+  try {
+    assert.deepEqual(await p.evaluate(() => [XO.phanTich('I like it because it is cheap. On the other hand, it is far.', ['on the other hand', 'by far']), XO.phanTich('', ['x']), XO.phanTich('food food food food food is is is is is').lap]), [{ soTu: 14, cumDung: ['on the other hand'], tuNoi: ['because', 'on the other hand'], lap: [] }, { soTu: 0, cumDung: [], tuNoi: [], lap: [] }, ['food']]);
+    const loi = await p.evaluate(() => { const L = [], K = XO.KICH.caphe, w = s => s.split(/\s+/).length; if (K.filter(k => k.p === 1).length < 12 || K.filter(k => k.p === 2).length < 12) L.push('thiếu'); for (const k of K) if (k.p === 1) { if (k.q.length !== 4) L.push(k.id); for (const q of k.q) for (const c of q.cum) if (!XO.phanTich(q.mau, [c]).cumDung.length) L.push(k.id + ': ' + c); } else { if (w(k.mau) < 150 || w(k.mau) > 200) L.push(k.id + ' ' + w(k.mau)); if (k.goi.length !== 4) L.push(k.id + ' gợi ý'); } return L; }); assert.deepEqual(loi, []);
+    await p.evaluate(() => { XO.Save.d.bang = 2; XO.Mic.mode = ''; XO.Mini.choi('caphe'); XO.step(3); }); assert.equal(await p.isDisabled('[data-a="xong"]'), true); await p.click('[data-a="bat"]');
+    await p.evaluate(() => { for (let i = 0; i < 9; i++) XO.Mini.tichNoi(); }); assert.ok(await p.evaluate(() => XO.Mini.N.da >= 9)); await p.evaluate(() => XO.Mini.tichNoi()); await g.shot('cf1-' + ten); assert.ok(await khungRong(p)); await p.click('[data-a="xong"]'); await p.evaluate(() => XO.step(2)); await g.shot('cf2-' + ten); assert.ok(await khungRong(p)); assert.match(await p.innerText('#man'), /không phải điểm IELTS/); assert.doesNotMatch(await p.innerText('#man'), /band/i);
+    await p.click('.tukiem label'); await p.click('[data-a="tiep"]'); assert.equal(await p.evaluate(() => XO.Mini.i), 1);
+    // hết giờ nói thì tự sang phần xem lại; thẻ Part 2 có 60 giây chuẩn bị
+    await p.evaluate(() => { const M = XO.Mini; while (M.i < 4) { M.bamNoi('bat'); while (M.N.pha === 'noi') M.tichNoi(); M.bamNoi('tiep'); } XO.step(2); }); assert.deepEqual(await p.evaluate(() => [XO.Mini.N.pha, XO.Mini.N.con > 57]), ['cb', true]); await g.shot('cf3-' + ten); assert.ok(await khungRong(p));
+    await p.click('[data-a="noiluon"]'); assert.deepEqual(await p.evaluate(() => [XO.Mini.N.pha, XO.Mini.N.con, XO.Mini.N.chay]), ['noi', 120, false]); await p.evaluate(() => { const M = XO.Mini; M.bamNoi('bat'); while (M.N.pha === 'noi') M.tichNoi(); XO.step(2); }); await g.shot('cf4-' + ten); await p.evaluate(() => { XO.Mini.bamNoi('tiep'); XO.step(2); });
+    assert.match(await p.innerText('#man'), /không phải điểm IELTS/); assert.deepEqual(await p.evaluate(() => [XO.Mini.kq.dung, XO.Save.d.mini.caphe.qua]), [5, 1]); await g.shot('cf5-' + ten); await choiHet(p, 'caphe', 3, [3]);
+    // thoát giữa chừng: đồng hồ dừng
+    await p.evaluate(() => { XO.Mini.choi('caphe'); XO.Mini.thoat(); XO.Mini.tichNoi(); }); await p.waitForTimeout(1200); assert.deepEqual(g.errors, []); console.log('ok cà phê', ten);
+  } finally { await g.dong(); }
+}
+// micro ngắt hai lần giữa bài: phần đã nghe còn nguyên; bị từ chối quyền thì nói không cần micro
+async function cfmic() {
+  const g = await mo({ init: () => { let P, F, S; const d = { onPartial: f => P = f, onFinal: f => F = f, onState: f => S = f, start: async () => { if (window.DENY) throw { code: 'not_granted' }; setTimeout(() => { F({ text: window.SAY }); S({ state: 'idle', reason: 'stopped' }); }, 30); }, stop: async () => { } }; window.claude = { use: async n => n === 'dictation' ? d : null }; } }), p = g.page;
+  try {
+    await p.waitForFunction(() => XO.Mic.mode === 'dic'); await p.evaluate(() => { XO.Save.d.bang = 2; XO.Mini.choi('caphe'); });
+    for (const s of ['I like it because', 'it is quiet and', 'for example I read there']) { await p.evaluate(s => { window.SAY = s; }, s); await p.click('[data-a="noi"]'); await p.waitForFunction(s => !XO.Mic.on && XO.Mini.N.chu.endsWith(s), s); assert.equal(await p.evaluate(() => XO.Mini.N.chay), false); }
+    assert.equal(await p.evaluate(() => XO.Mini.N.chu), 'I like it because it is quiet and for example I read there'); await p.evaluate(() => XO.Mini.xemLai()); assert.match(await p.innerText('#man'), /13 từ[\s\S]*because, for example/);
+    await p.click('[data-a="tiep"]'); await p.evaluate(() => { window.DENY = 1; }); await p.click('[data-a="noi"]'); await p.waitForSelector('[data-a="bat"]'); await p.click('[data-a="bat"]'); assert.equal(await p.evaluate(() => XO.Mini.N.chay), true); assert.deepEqual(g.errors, []); console.log('ok cà phê micro');
+  } finally { await g.dong(); }
+}
+const PHAN = { tuchoi: () => tuchoi('pc'), tuchoidt: () => tuchoi('dt'), caphe: () => caphe('pc'), caphedt: () => caphe('dt'), cfmic, gd2, cho: () => cho('pc'), chodt: () => cho('dt'), rong: () => rong('pc'), rongdt: () => rong('dt'), pho: () => pho('pc'), phodt: () => pho('dt'), duong1: () => duong('pc', ['kenh', 'quan1', 'cholon', 'phoco', 'hoguom']), duong2: () => duong('dt', ['tapthe', 'dalat', 'hoian', 'hue']), veso: () => veso('pc'), vesodt: () => veso('dt'), hoc: () => hoc('pc'), hocdt: () => hoc('dt'), khung: () => khung('pc'), khungdt: () => khung('dt'), noi };
 // mở nhiều nhất bốn trình duyệt một lúc
 const chon = process.argv.slice(2), hang = chon.length ? chon : Object.keys(PHAN);
 await Promise.all([0, 1, 2, 3].map(async () => { while (hang.length) await PHAN[hang.shift()](); }));

@@ -40,9 +40,9 @@ const Mic = {
   tam() { const t = this.loiNoi; this.cb.tam?.(t); if (t && this.cb.du?.(t)) this.stop(); },
   // phải gọi thẳng từ cú bấm. cb: tam(chữ tạm), du(chữ) => đủ rồi thì dừng, xong(chữ, lỗi)
   start(cb) {
-    this.cancel(); Voice.stop(); Au.setDuck(.08); const id = ++this.lan; this.cb = cb; this.chu = this.doan = ''; this.on = true; this.dangDung = false; this.may = this.mode; this.gio = setTimeout(() => this.stop(), 15000);
+    this.cancel(); Voice.stop(); Au.setDuck(.08); const id = ++this.lan; this.cb = cb; this.chu = this.doan = ''; this.on = true; this.dangDung = false; this.may = this.mode; this.gio = setTimeout(() => this.stop(), (cb.giay || 15) * 1000);
     if (this.may === 'dic') { let p; try { p = this.d.start(); } catch (e) { p = Promise.reject(e); } Promise.resolve(p).catch(e => { if (id !== this.lan) return; const c = e?.code || 'unknown'; if (c === 'not_granted') this.mode = ''; this.het(c); }); return; }
-    const r = this.r = new this.SR(); r.lang = 'en-US'; r.interimResults = true; let loi = '';
+    const r = this.r = new this.SR(); r.lang = 'en-US'; r.interimResults = true; r.continuous = !!cb.giay; let loi = '';
     r.onresult = e => { if (id !== this.lan) return; this.chu = this.doan = ''; for (const x of e.results) if (x.isFinal) this.chu += ' ' + x[0].transcript; else this.doan += ' ' + x[0].transcript; if (!Save.d.set.mic) { Save.d.set.mic = 1; Save.put(); } this.tam(); };
     r.onerror = e => { loi = e.error; if (loi === 'not-allowed' && id === this.lan) { Save.d.set.mic = 0; Save.put(); } }; r.onend = () => { if (id === this.lan) this.het(loi === 'no-speech' ? '' : loi); };
     try { r.start(); } catch (e) { this.het(e.name); }
