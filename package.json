@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "check": "node test/noidung.mjs",
     "test": "node scripts/build.mjs && node test/smoke.mjs && node test/speaking.mjs"
   },
   "devDependencies": {

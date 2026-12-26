@@ -6,7 +6,7 @@
 
 | Đợt | Kế hoạch | Nhánh | Trạng thái |
 |---|---|---|---|
-| 1 | [Khung mini game, Hỏi đường, Vé số](superpowers/plans/2026-12-26-ielts-dot-1.md) | `dot-1` | chưa làm |
+| 1 | [Khung mini game, Hỏi đường, Vé số](superpowers/plans/2026-12-26-ielts-dot-1.md) | `dot-1` | đang làm |
 | 2 | [Mục tiêu ngày, Đi chợ, Hàng rong](superpowers/plans/2026-12-26-ielts-dot-2.md) | `dot-2` | chưa làm |
 | 3 | [Từ chối khéo, Cà phê vỉa hè](superpowers/plans/2026-12-26-ielts-dot-3.md) | `dot-3` | chưa làm |
 | 4 | [Sự cố, Radio và bảng tin](superpowers/plans/2026-12-26-ielts-dot-4.md) | `dot-4` | chưa làm |
