@@ -7,7 +7,7 @@ const text = p => readFile(new URL(p, root), 'utf8');
 const b64 = async p => (await readFile(new URL(p, root))).toString('base64');
 
 // Thứ tự quan trọng: các file dùng chung một phạm vi, file sau dùng tên khai báo ở file trước.
-const MODULES = ['core', 'people', 'maps', 'city', 'dung', 'phomoi', 'hue', 'lang', 'giaidoan', 'ngay', 'nd1', 'nd2', 'nd3', 'audio', 'game', 'hoc', 'noi', 'mini', 'mg-duong', 'mg-veso', 'mg-cho', 'mg-rong', 'mg-tuchoi', 'mg-caphe', 'kb2', 'ui'];
+const MODULES = ['core', 'people', 'maps', 'city', 'dung', 'phomoi', 'hue', 'lang', 'chuyen', 'giaidoan', 'ngay', 'nd1', 'nd2', 'nd3', 'audio', 'game', 'hoc', 'noi', 'mini', 'mg-duong', 'mg-veso', 'mg-cho', 'mg-rong', 'mg-tuchoi', 'mg-caphe', 'kb2', 'kb3', 'ui'];
 // Ảnh chọn cung đường, tên trùng khoá trong MAPS (src/js/maps.js).
 const MAP_IMAGES = ['cholon', 'dalat', 'hoguom', 'hoian', 'hue', 'kenh', 'phoco', 'quan1', 'tapthe'];
 

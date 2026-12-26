@@ -36,7 +36,7 @@ function donRong(mon, co) {
 }
 
 Mini.dk('hangrong', { ten: 'Hàng rong', mo: 'đứng bán bánh mì, chè cho khách', gd: 2, tao(gd) {
-  const m = mucSap(), co = monSap(m), so = m >= 2 ? 4 : 3, K = tron(KICH.hangrong.filter(k => k.gd <= gd && co.includes(k.mon))).slice(0, so), N = tron(Object.keys(PX)).slice(0, so), buoc = [];
+  const m = mucSap(), co = monSap(m), so = m >= 2 ? 4 : 3, K = KICH.hangrong.filter(k => k.gd <= gd && co.includes(k.mon)).map(k => [k, Math.random() + (k.gd === gd ? .35 : 0)]).sort((a, b) => b[1] - a[1]).slice(0, so).map(x => x[0]), N = tron(Object.keys(PX)).slice(0, so), buoc = [];
   K.forEach((s, i) => {
     const d = donRong(s.mon, co), nv = { ai: N[i], dien: N[i] }, tong = Object.entries(d.can).reduce((t, [x, n]) => t + MONR[x].gia * n, 0), hoi = { ...nv, en: s.en, vi: s.vi, h: `Khách ${i + 1}/${so}: trả lời câu hỏi`, why: s.why, its: s.its };
     buoc.push({ k: 'gio', ...nv, en: d.en, vi: d.vi, h: `Khách ${i + 1}/${so}: gọi món gì?`, hang: co.map(x => MONR[x]), can: d.can, doi: d.doi, its: ['tu.order'] });

@@ -3,7 +3,7 @@
 
 // ---------- Bằng lái ----------
 // sao: tổng sao, cau: số câu đã thuộc (đúng nhiều lần, ở ít nhất hai ngày khác nhau)
-const BANG = [{ n: 'Tập lái' }, { n: 'Bằng 1', sao: 15, cau: 30, mini: 3, map: 'dalat', de: 20, dau: 16 }, { n: 'Bằng 2', sao: 40, cau: 90, mini: 8, map: 'hoian', de: 20, dau: 16 }, { n: 'Bằng 3', sao: 80, cau: 45, map: 'hue' }];
+const BANG = [{ n: 'Tập lái' }, { n: 'Bằng 1', sao: 15, cau: 30, mini: 3, map: 'dalat', de: 20, dau: 16 }, { n: 'Bằng 2', sao: 40, cau: 90, mini: 8, map: 'hoian', de: 20, dau: 16 }, { n: 'Bằng 3', sao: 80, cau: 200, mini: 15, map: 'hue', de: 20, dau: 16 }];
 const thuoc = id => { const q = Save.d.it[id]; return !!q && !!ITEMS[id] && q.l >= 3 && (q.d || 0) >= 2; };
 const soThuoc = () => Object.keys(Save.d.it).filter(thuoc).length;
 const khoaMap = k => (MAPS[k].bang || 0) > Save.d.bang;
@@ -188,6 +188,8 @@ const DOAN = [
 function deThi(h) {
   const out = [], biet = g => tron(Object.keys(Save.d.it).filter(i => ITEMS[i] && g.includes(ITEMS[i].g)).map(i => ITEMS[i])), L = Object.values(LMD), hai = () => tron(L).slice(0, 4), so = () => pick([3, 4, 5, 6, 7, 8, 9]);
   const nghia = it => ({ h: 'câu này nghĩa là gì?', en: it.ex, its: [it.id], a: [it.exv, ...tron(Object.values(ITEMS).filter(i => i.g === it.g && i.exv !== it.exv)).slice(0, 2).map(i => i.exv)] });
+  // mười câu từ vựng của giai đoạn, ưu tiên từ đã gặp
+  const tuThi = () => tron(Object.values(ITEMS).filter(i => i.g === 'tu' && i.gd === h)).sort((a, b) => (Save.d.it[b.id] ? 1 : 0) - (Save.d.it[a.id] ? 1 : 0)).slice(0, 10).map(nghia);
   const D = biet(['duong', 'vitri', 'yeucau']), P = biet(['dia']); for (const it of [...D.slice(0, 2), ...P.slice(0, 1), ...biet(['chuyen']).slice(0, 1)]) out.push(nghia(it));
   { const l = hai()[0], t = pick(['left', 'right']), o = t === 'left' ? 'right' : 'left'; out.push({ h: 'khách muốn rẽ thế nào?', en: `Go past the ${l.en}, then turn ${t}.`, its: ['past', t], a: [`Qua khỏi ${l.vi} rồi rẽ ${DV[t]}`, `Qua khỏi ${l.vi} rồi rẽ ${DV[o]}`, `Rẽ ${DV[t]} trước khi tới ${l.vi}`] }); }
   { const i = pick([1, 2, 3]), t = pick(['left', 'right']), r = [1, 2, 3].filter(x => x !== i); out.push({ h: 'rẽ ở đâu?', en: `Take the ${ORD[i]} ${t}.`, its: [ORD[i], t], a: [`Rẽ ${DV[t]} ở ngã ${ORDV[i]}`, `Rẽ ${DV[t]} ở ngã ${ORDV[r[0]]}`, `Rẽ ${DV[t === 'left' ? 'right' : 'left']} ở ngã ${ORDV[i]}`] }); }
@@ -201,9 +203,8 @@ function deThi(h) {
       Math.random() < .5 ? { h: 'đi thế nào?', en: `Cross the bridge, then turn ${t}.`, its: ['cauqua', t], a: [`Qua cầu rồi rẽ ${DV[t]}`, `Rẽ ${DV[t]} trước khi lên cầu`, `Qua cầu rồi rẽ ${DV[o]}`] } : { h: 'đi thế nào?', en: `Don't cross the bridge. Turn ${t} just before it.`, its: ['cautruoc', t], a: [`Rẽ ${DV[t]} ngay trước cầu`, `Qua cầu rồi rẽ ${DV[t]}`, `Rẽ ${DV[o]} ngay trước cầu`] },
       { h: 'chỗ đó ở đâu?', en: `Pull over in front of the ${a.en}. It's across from the ${b.en}.`, its: ['across', 'front'], a: [`Trước ${a.vi}, đối diện ${b.vi}`, `Trước ${b.vi}, đối diện ${a.vi}`, `Trước ${a.vi}, đối diện ${c.vi}`] },
       { h: 'rẽ theo thứ tự nào?', en: `Go past the ${c.en}, take the second ${t}, and then turn ${o} at the next corner.`, its: ['then2', 'second'], a: [`Ngã ${DV[t]} thứ hai, rồi rẽ ${DV[o]}`, `Ngã ${DV[o]} thứ hai, rồi rẽ ${DV[t]}`, `Ngã ${DV[t]} đầu tiên, rồi rẽ ${DV[o]}`] }];
-    return tron([...M3, ...tron(out).slice(0, 7)]);
+    out.splice(0, out.length, ...M3, ...tron(out).slice(0, 7)); return tron([...out, ...tuThi()]);
   }
-  for (const id of tron(['left', 'after', 'before', 'lights', 'pull', 'front'])) { if (out.length >= 10) break; if (!out.some(q => q.en === ITEMS[id].ex)) out.push(nghia(ITEMS[id])); } const de = tron(out).slice(0, 10); if (h > 2) return de;
-  // Bằng 1 và 2: thêm 10 câu từ vựng của giai đoạn, ưu tiên từ đã gặp. Bằng 2 có 2 câu nghe cả đoạn
-  const V = tron(Object.values(ITEMS).filter(i => i.g === 'tu' && i.gd === h)).sort((a, b) => (Save.d.it[b.id] ? 1 : 0) - (Save.d.it[a.id] ? 1 : 0)).slice(0, 10); return tron([...(h === 2 ? [...tron(DOAN).slice(0, 2).map(d => ({ h: d[1], en: d[0], its: [], a: d[2] })), ...de.slice(0, 8)] : de), ...V.map(nghia)]);
+  for (const id of tron(['left', 'after', 'before', 'lights', 'pull', 'front'])) { if (out.length >= 10) break; if (!out.some(q => q.en === ITEMS[id].ex)) out.push(nghia(ITEMS[id])); } const de = tron(out).slice(0, 10);
+  return tron([...(h === 2 ? [...tron(DOAN).slice(0, 2).map(d => ({ h: d[1], en: d[0], its: [], a: d[2] })), ...de.slice(0, 8)] : de), ...tuThi()]);
 }

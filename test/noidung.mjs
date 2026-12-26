@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
 const CU = 137; // số mục có sẵn trước khi chia giai đoạn
-const CHI_TIEU = { 1: 250, 2: 500 }; // tổng cộng dồn tới từng giai đoạn
+const CHI_TIEU = { 1: 250, 2: 500, 3: 800 }; // tổng cộng dồn tới từng giai đoạn
 const DAI = [0, 10, 14, 18, 24, 30]; // số chữ tối đa của câu ví dụ
 const dir = new URL('../src/js/', import.meta.url), doc = f => readFileSync(new URL(f, dir), 'utf8').replace("'use strict';", '');
 const files = ['giaidoan.js', ...readdirSync(dir).filter(f => /^nd\d\.js$/.test(f)).sort()];
