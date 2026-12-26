@@ -59,6 +59,9 @@ npm run check
 | `src/js/giaidoan.js` | The five learning stages, vocabulary and scenario registries |
 | `src/js/nd1.js` | Stage 1 words: **add vocabulary here** |
 | `src/js/nd2.js` | Stage 2 words, same format |
+| `src/js/nd3.js` | Stage 3 words, same format |
+| `src/js/chuyen.js` | Four-episode story for each passenger |
+| `src/js/kb3.js` | Stage 3 scenes for the four older mini games |
 | `src/js/kb2.js` | Stage 2 scenes for giving directions and lottery tickets |
 | `src/js/ngay.js` | Daily goals and streak |
 | `src/js/audio.js` | Music, sound effects, English voice |
@@ -70,6 +73,8 @@ npm run check
 | `src/js/mg-veso.js` | Mini game: interpreting for a lottery ticket seller |
 | `src/js/mg-cho.js` | Mini game: market shopping (goods and prices in `HANG`) |
 | `src/js/mg-rong.js` | Mini game: street vendor (menu in `MONR`, stall levels in `SAP`) |
+| `src/js/mg-tuchoi.js` | Mini game: refusing politely (tactful, blunt or accidental yes) |
+| `src/js/mg-caphe.js` | Mini game: IELTS-style speaking, Part 1 topics and Part 2 cue cards |
 | `src/js/ui.js` | Screens, keyboard/touch input, startup |
 | `assets/` | Fonts and route pictures |
 | `vendor/three.min.js` | Three.js r160, unmodified |
@@ -81,7 +86,7 @@ The JS files are **not** ES modules. They share one scope and are joined in the 
 
 ## Adding a mini game
 
-Call `Mini.dk(id, { ten, mo, gd, nv, tao })`. `tao(gd)` returns a list of steps and the engine shows, reads aloud, scores and saves them. Step kinds: `gap` (meet a word), `chon` (choose), `xep` (reorder), `go` (type), `so` (number), `noi` (speak). In `chon`, the first answer is the correct one; the game shuffles them.
+Call `Mini.dk(id, { ten, mo, gd, nv, tao })`. `tao(gd)` returns a list of steps and the engine shows, reads aloud, scores and saves them. Step kinds: `gap` (meet a word), `chon` (choose), `xep` (reorder), `go` (type), `so` (number), `noi` (speak), `gio` (fill a basket), `thu` (choose by politeness; a blunt answer earns half a point), `noidai` (long talk with a timer and a self-check list). In `chon`, the first answer is the correct one; the game shuffles them.
 
 > Mini game mới chỉ cần khai báo danh sách bước, phần hiện và chấm đã có sẵn.
 
