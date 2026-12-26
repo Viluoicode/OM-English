@@ -219,19 +219,24 @@ function finalLine(route, k, lv, dest) {
 
 // ---------- Lưu tiến độ và ôn lại theo khoảng cách ----------
 const KEY = 'xeom-english-1';
+const laO = o => !!o && typeof o === 'object' && !Array.isArray(o);
+// ngày theo giờ máy, dạng 2026-12-26
+const homNay = (t = Date.now()) => { const d = new Date(t), h = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${h(d.getMonth() + 1)}-${h(d.getDate())}`; };
+function ngayMoi() { const n = homNay(); if (Save.d.ngay.d !== n) Save.d.ngay = { d: n, cuoc: 0, mini: 0, on: 0, tu: 0 }; return Save.d.ngay; }
 const Save = {
-  d: { v: 1, t: 0, money: 0, stars: 0, rides: 0, it: {}, own: ['bike.cam', 'hel.do', 'horn.bip'], use: { bike: 'bike.cam', hel: 'hel.do', horn: 'horn.bip' }, set: { q: 'cao', nhac: .5, tieng: .9, sub: 1, time: 'sang', wx: 'nang', den: 'vang', map: 'kenh', rate: 1, fps: 0, tu: 1, kieu: 'tu', noi: 1, mic: 0 }, best: {}, seen: 0, bang: 0, thiAt: -1, tay: 0, bt: {} },
+  d: { v: 1, t: 0, money: 0, stars: 0, rides: 0, it: {}, own: ['bike.cam', 'hel.do', 'horn.bip'], use: { bike: 'bike.cam', hel: 'hel.do', horn: 'horn.bip' }, set: { q: 'cao', nhac: .5, tieng: .9, sub: 1, time: 'sang', wx: 'nang', den: 'vang', map: 'kenh', rate: 1, fps: 0, tu: 1, kieu: 'tu', noi: 1, mic: 0, tumoi: 8 }, best: {}, seen: 0, bang: 0, thiAt: -1, tay: 0, bt: {}, mini: {}, ngay: { d: '', cuoc: 0, mini: 0, on: 0, tu: 0 } },
   load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) this.merge(s); } catch { } },
-  merge(s) { if (!s || typeof s !== 'object') return; const b = this.d; this.d = { ...b, ...s, use: { ...b.use, ...s.use }, set: { ...b.set, ...s.set }, it: s.it || {}, own: Array.isArray(s.own) ? s.own : b.own, best: s.best || {}, bt: s.bt || {} }; },
+  merge(s) { if (!s || typeof s !== 'object') return; const b = this.d; this.d = { ...b, ...s, use: { ...b.use, ...s.use }, set: { ...b.set, ...s.set }, it: s.it || {}, own: Array.isArray(s.own) ? s.own : b.own, best: s.best || {}, bt: s.bt || {}, mini: laO(s.mini) ? s.mini : {}, ngay: { ...b.ngay, ...(laO(s.ngay) ? s.ngay : {}) } }; },
   put() { this.d.t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(this.d)); } catch { } clearTimeout(this.tm); this.tm = setTimeout(() => this.cloud(), 1500); },
   // lưu lên artifact để đổi máy vẫn còn; không có thì chỉ lưu trong trình duyệt
   async init() { try { const c = window.claude; if (!c?.use) return; const [db, user] = await Promise.all([c.use('db'), c.use('user')]); const id = db && user && await user.id(); if (!id) return; const doc = db.collection('data/users/' + id).doc('xeom'), s = await doc.get(); if (s.metadata?.fromCache && !s.exists) return; this.doc = doc; const v = s.exists && s.data(); if (v && v.json) { const o = JSON.parse(v.json); if (o.t > this.d.t) { this.merge(o); return true; } } } catch (e) { this.doc = null; } },
-  async cloud() { if (!this.doc || this.busy) return; this.busy = 1; try { await this.doc.set({ json: JSON.stringify(this.d), t: this.d.t }); } catch { } this.busy = 0; }
+  async cloud() { if (!this.doc || this.busy) return; this.busy = 1; try { await this.doc.set({ json: JSON.stringify(this.d), t: this.d.t }); this.loiLuu = false; } catch { this.loiLuu = true; } this.busy = 0; }
 };
 // mức thuộc 0..5; trả độ yếu 0..3 để câu yếu được chọn thường hơn
 function weak(id) { const q = Save.d.it[id]; if (!q) return 1; const due = [0, .2, 1, 3, 7, 16][q.l] * 864e5, late = Date.now() - q.t > due; return (5 - q.l) / 5 * 2 + (q.miss ? 1 : 0) + (late ? .6 : 0); }
 const onTap = id => { const q = Save.d.it[id]; return !!q && !!ITEMS[id] && (q.miss > 0 || (q.l < 5 && Date.now() - q.t > [0, .2, 1, 3, 7, 16][q.l] * 864e5 && q.l > 0)); };
-function learn(id, ok, clean) { if (!ITEMS[id]) return; const q = Save.d.it[id] || (Save.d.it[id] = { l: 0, n: 0, t: 0, miss: 0 }); const nay = new Date().toDateString(); if (q.d === undefined) { q.d = q.l > 0 ? 1 : 0; q.dd = q.l > 0 ? new Date(q.t).toDateString() : ''; } q.n++; q.t = Date.now(); if (ok && clean && q.dd !== nay) { q.d++; q.dd = nay; } if (ok) { if (clean) q.l = Math.min(5, q.l + 1); else q.l = Math.max(1, q.l); q.miss = 0; } else { q.l = Math.max(0, q.l - 1); q.miss = 1; } }
+function learn(id, ok, clean) { if (!ITEMS[id]) return; const q = Save.d.it[id] || (Save.d.it[id] = { l: 0, n: 0, t: 0, miss: 0 }); const nay = homNay(); if (q.d === undefined) { q.d = q.l > 0 ? 1 : 0; q.dd = q.l > 0 ? homNay(q.t) : ''; } if (q.dd?.length > 10) q.dd = homNay(Date.parse(q.dd)); // bản lưu cũ ghi ngày kiểu dài
+  q.n++; q.t = Date.now(); if (ok && clean && q.dd !== nay) { q.d++; q.dd = nay; } if (ok) { if (clean) q.l = Math.min(5, q.l + 1); else q.l = Math.max(1, q.l); q.miss = 0; } else { q.l = Math.max(0, q.l - 1); q.miss = 1; } }
 
 // ---------- Chọn lộ trình: đủ ngã rẽ, có đoạn thẳng để trò chuyện ----------
 function makeRoute(lv) {
