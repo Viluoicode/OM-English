@@ -10,7 +10,7 @@
 | 2 | [Mục tiêu ngày, Đi chợ, Hàng rong](superpowers/plans/2026-12-26-ielts-dot-2.md) | `dot-2` | xong |
 | 3 | [Từ chối khéo, Cà phê vỉa hè](superpowers/plans/2026-12-26-ielts-dot-3.md) | `dot-3` | xong |
 | 4 | [Sự cố, Radio và bảng tin](superpowers/plans/2026-12-26-ielts-dot-4.md) | `dot-4` | xong |
-| 5 | [Cung Cần Thơ, Bằng 4](superpowers/plans/2026-12-26-ielts-dot-5.md) | `dot-5` | đang làm |
+| 5 | [Cung Cần Thơ, Bằng 4](superpowers/plans/2026-12-26-ielts-dot-5.md) | `dot-5` | chờ duyệt |
 | 6 | [Thi thử, Writing, Tốt nghiệp](superpowers/plans/2026-12-26-ielts-dot-6.md) | `dot-6` | chưa làm |
 
 Trạng thái: `chưa làm` → `đang làm` → `chờ duyệt` → `đã lên main`.
@@ -81,3 +81,10 @@ Một lỗi sửa 3 lần chưa xong: ghi vào mục "Nhật ký" bên dưới (
 - Radio có hai chế độ: luyện (dừng, lùi, nghe lại) và thi thử (chỉ nghe một lần). Máy không có giọng đọc thì hiện chữ của câu đang phát.
 - Cà phê vỉa hè từ giai đoạn 4: khoảng hai phần ba số ván là thẻ Part 2 rồi bốn câu Part 3 cùng chủ đề, số còn lại như cũ.
 - Bằng 4 chưa có, đợt 5 mới thêm. Nội dung tiếng Anh mới chỉ tự đọc lại, chưa có người khác xem.
+
+**Đợt 5 (2026-12-27), xong.** `dist/index.html` nặng 2,50 MB. 350 mục mới, cộng dồn 1.524. Ghi chú:
+- Kịch bản giai đoạn 5 và 12 bộ Speaking Part 2 + Part 3 nằm ở `kb5.js`, bài nghe và bài đọc ở `bai5.js`, cung Cần Thơ ở `cantho.js`.
+- Cung có sông (Huế, Cần Thơ): khoảng nửa số cuốc có câu chỉ đường qua cầu, để mẫu câu này không quá hiếm mà cũng không lặp.
+- Đề Bằng 4 lấy bài nghe và bài đọc giai đoạn 4, vì người thi chưa mở nội dung giai đoạn 5.
+- Tiếng Anh giai đoạn 5 chưa có người khác xem. Danh sách cần nhờ xem: `docs/CAN-NGUOI-XEM.md`.
+- Chưa đo được: giọng đọc thật, micro thật, độ mượt trên máy có card đồ hoạ.

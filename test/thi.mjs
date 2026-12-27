@@ -16,5 +16,10 @@ try {
     return p.evaluate(() => [document.querySelector('#man').innerText.includes('chưa đậu'), XO.Save.d.bang]); };
   assert.deepEqual(await lam(15), [true, 3]); assert.equal(await khoa('cantho'), true); await p.evaluate(() => { XO.Save.d.rides++; XO.UI.bang(); });
   assert.deepEqual(await lam(16), [false, 4]); assert.equal(await khoa('cantho'), false); await p.waitForTimeout(200); await g.shot('b4-dau-' + ten);
+  // bài nghe trong đề: đọc đủ từng câu, câu đầu nghe được hai lượt, chọn đáp án thì ngừng đọc
+  const doc = await p.evaluate(async () => { const V = XO.Voice, cu = V.say, U = XO.UI, D = []; V.say = async function (t) { this.cur++; D.push(t); await 0; }; XO.Save.d.bang = 3; U.thi(); let i = 0; const bam = x => document.querySelector(`#man [data-a="${x}"]`).click();
+    while (U.cauThi.bai?.loai !== 'nghe' && i++ < 20) { bam('c:0'); bam('tiep'); } const n = U.cauThi.bai.cau.length, r = []; for (let k = 0; k < 3; k++) { D.length = 0; bam('nghe'); for (let j = 0; j < 80; j++) await 0; r.push(D.length === n ? 'du' : D.length); }
+    D.length = 0; bam('c:0'); r.push(document.querySelector('.cauen').hidden); bam('tiep'); r.push(U.cauThi.bai?.loai); bam('nghe'); for (let j = 0; j < 80; j++) await 0; r.push(D.length === n ? 'du' : D.length); V.say = cu; XO.Save.d.bang = 4; return r; });
+  assert.deepEqual(doc.slice(0, 3), ['du', 'du', 0]); assert.deepEqual(doc.slice(4), ['nghe', 'du']);
   await p.evaluate(() => XO.UI.bang()); assert.equal(await p.locator('[data-a="thi"]').count(), 0); assert.doesNotMatch(await p.innerText('#man'), /đang được làm/); await p.waitForTimeout(200); await g.shot('b4-het-' + ten); assert.deepEqual(g.errors, []); console.log('ok thi Bằng 4', ten);
 } finally { await g.dong(); }

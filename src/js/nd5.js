@@ -292,7 +292,7 @@ be-that-as|be that as it may|dù là vậy đi nữa|He says he was tired. Be th
 by-and-large|by and large|nhìn chung|By and large, passengers here are friendly and patient.|Nhìn chung khách ở đây thân thiện và kiên nhẫn.
 hence|hence|do đó|The bridge is closed on Sundays, hence the long queue at the ferry.|Chủ nhật cầu đóng, do đó bến phà xếp hàng dài.
 were-i-to|were I to|nếu như tôi (giả định, trang trọng)|Were I to live my life again, I would worry far less.|Nếu được sống lại, tôi sẽ bớt lo đi nhiều.
-if-anything|if anything|nếu có gì thì (ngược lại)|The new road has not reduced traffic. If anything, it has made things worse.|Đường mới không giảm xe. Có khác thì chỉ tệ hơn.
+if-anything|if anything|có khác thì chỉ (theo hướng ngược lại)|The new road has not reduced traffic. If anything, it has made things worse.|Đường mới không giảm xe. Có khác thì chỉ tệ hơn.
 play-down|play down|nói giảm, làm nhẹ|Officials tried to play down the danger, but nobody was convinced.|Người ta cố nói giảm mối nguy, nhưng chẳng ai tin.
 broadly-speaking|broadly speaking|nói chung|Broadly speaking, people are happier when they feel useful.|Nói chung, người ta vui hơn khi thấy mình có ích.
 no-matter-how|no matter how|dù có ... tới đâu|No matter how carefully you plan, something will go wrong.|Dù tính kỹ tới đâu cũng sẽ có chuyện trục trặc.

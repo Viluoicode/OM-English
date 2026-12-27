@@ -65,6 +65,9 @@ npm run check
 | `src/js/chuyen.js` | Four-episode story for each passenger |
 | `src/js/kb3.js` | Stage 3 scenes for the four older mini games |
 | `src/js/kb4.js` | Stage 4 scenes: branching problem scenes and the five older mini games |
+| `src/js/nd5.js` | Stage 5 words, same format |
+| `src/js/kb5.js` | Stage 5 scenes for six mini games, and 12 Speaking Part 2 and 3 sets |
+| `src/js/bai5.js` | Stage 5 passages: 10 listening, 10 reading |
 | `src/js/kb2.js` | Stage 2 scenes for giving directions and lottery tickets |
 | `src/js/ngay.js` | Daily goals and streak |
 | `src/js/audio.js` | Music, sound effects, English voice |
