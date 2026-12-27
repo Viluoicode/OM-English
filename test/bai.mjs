@@ -7,9 +7,9 @@ try {
   assert.deepEqual(await p.evaluate(() => [XO.chuanDap(''), XO.chuanDap(null), XO.chuanDap('25') === XO.chuanDap('20 5'), XO.chuanDap('fifteen') === XO.chuanDap('fifty'), XO.chamHoi({ k: 'dien', dung: ['five'] }, ''), XO.chamHoi({ k: 'abc', dung: 0 }, null)]), ['', '', false, false, false, false]);
   const loi = await p.evaluate(() => {
     const L = [], w = s => s.split(/\s+/).filter(x => /\w/.test(x)).length, B = XO.BAI; if (new Set(B.map(b => b.id)).size !== B.length) L.push('trùng mã');
-    for (const t of ['nghe', 'doc']) if (B.filter(b => b.loai === t && b.gd === 4).length < 14) L.push('thiếu bài ' + t);
+    for (const t of ['nghe', 'doc']) if (B.filter(b => b.loai === t && b.gd === 4).length < 14 || B.filter(b => b.loai === t && b.gd === 5).length < 10) L.push('thiếu bài ' + t);
     for (const b of B) {
-      const n = b.cau.reduce((t, c) => t + w(c[0]), 0), [a, z] = b.loai === 'nghe' ? [120, 220] : [180, 320]; if (b.gd === 4 && (n < a || n > z)) L.push(`${b.id} ${n} từ`); if (b.cau.some(c => !c[0] || !c[1] || (c[2] && !XO.PX[c[2]]))) L.push(b.id + ' thiếu nghĩa');
+      const n = b.cau.reduce((t, c) => t + w(c[0]), 0), [a, z] = b.loai === 'nghe' ? [120, 220] : [180, 320]; const [a5, z5] = b.loai === 'nghe' ? [150, 260] : [280, 420]; if (b.gd === 5 ? n < a5 || n > z5 : n < a || n > z) L.push(`${b.id} ${n} từ`); if (b.cau.some(c => !c[0] || !c[1] || (c[2] && !XO.PX[c[2]]))) L.push(b.id + ' thiếu nghĩa');
       if (b.hoi.length < 5 || b.hoi.length > 6 || new Set(b.hoi.map(h => h.k)).size < 2) L.push(b.id + ' câu hỏi'); const T = b.hoi.filter(h => h.k === 'tfng'); if (T.length && new Set(T.map(h => h.dung)).size !== 3) L.push(b.id + ' TFNG'); if (b.loai === 'doc' && !T.length) L.push(b.id + ' không có TFNG');
       for (const h of b.hoi) { if ((h.tai === null) !== (h.dung === 'NG') || (h.tai !== null && !b.cau[h.tai])) L.push(b.id + ' bằng chứng ' + h.h); if (h.k === 'dien' && (!h.h.includes('___') || !b.cau[h.tai][0].toLowerCase().includes(h.dung[0].toLowerCase()))) L.push(b.id + ' điền ' + h.dung[0]); if (h.a && (h.a.length !== 3 || new Set(h.a).size !== 3 || !h.a[h.dung])) L.push(b.id + ' lựa chọn'); }
     } return L; }); assert.deepEqual(loi, []);

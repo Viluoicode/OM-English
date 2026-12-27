@@ -74,7 +74,7 @@ p1('am-nhac', 'Âm nhạc và phim',
   ['Did you learn music at school?', 'Ở trường bạn có học nhạc không?', "We had one lesson a week, but we mostly sang. I wish I had learned an instrument back then.", 'mostly', 'back then']);
 
 // Part 2: thẻ nói
-const p2 = (id, ten, de, vi, goi, cum, mau) => kich('caphe', 3, id, { p: 2, ten, de, vi, goi, cum, mau: mau.replace(/\s+/g, ' ').trim() });
+const p2 = (id, ten, de, vi, goi, cum, mau, gd = 3) => kich('caphe', gd, id, { p: 2, ten, de, vi, goi, cum, mau: mau.replace(/\s+/g, ' ').trim() });
 p2('nguoi-giup', 'Một người đã giúp bạn', 'Describe a person who helped you when you had a problem.', 'Kể về một người đã giúp bạn khi bạn gặp khó khăn.', ['Who the person is', 'What the problem was', 'How they helped you', 'How you felt about it'], ['out of the blue', 'to make matters worse', 'without hesitation', 'grateful'], `
 I'd like to talk about a man I met only once, about two years ago. I was on my way to an important interview when my motorbike suddenly stopped in the middle of a busy street. To make matters worse, it started raining heavily, and my phone had almost no battery left. I pushed the bike to the side of the road and honestly felt like crying.
 Then, out of the blue, an older man in a blue raincoat came over and asked what was wrong. He opened his toolbox without hesitation and spent about fifteen minutes fixing the engine, even though he was getting completely wet. When I tried to pay him, he just smiled and told me to help somebody else one day.
@@ -129,7 +129,7 @@ When she opened it, she didn't say a word for about a minute, and then she burst
 
 // ---------- Phần 3: thảo luận, đi theo từng thẻ Phần 2 ----------
 // mỗi câu: câu hỏi | nghĩa | bài mẫu; dòng ">" sau đó là bốn cụm mở đầu theo KHUNG
-const p3 = (the, ten, chu) => { const q = []; for (const d of chu.trim().split('\n')) { if (d[0] === '>') q.at(-1).khung = d.slice(1).split(';').map(x => x.trim()); else { const [en, vi, mau] = d.split('|').map(x => x.trim()); q.push({ en, vi, mau }); } } kich('caphe', 4, 'p3-' + the, { p: 3, the, ten, q }); };
+const p3 = (the, ten, chu, gd = 4) => { const q = []; for (const d of chu.trim().split('\n')) { if (d[0] === '>') q.at(-1).khung = d.slice(1).split(';').map(x => x.trim()); else { const [en, vi, mau] = d.split('|').map(x => x.trim()); q.push({ en, vi, mau }); } } kich('caphe', gd, 'p3-' + the, { p: 3, the, ten, q }); };
 p3('nguoi-giup', 'Giúp đỡ người khác', `
 Do people help strangers less than they did in the past?|Người ta có ít giúp người lạ hơn trước không?|I think people still want to help, but city life makes it harder. This is mainly because everybody is in a hurry, and we are often afraid of being tricked. For example, when somebody falls off a motorbike in my street, people do stop, but they look around first to see if others are helping. Having said that, the internet has created new ways to be kind, and strangers now raise money for people they have never met.
 >I think; This is mainly because; For example; Having said that
@@ -255,7 +255,7 @@ Mini.dk('caphe', { ten: 'Cà phê vỉa hè', mo: 'tập nói theo chủ đề I
   const L = KICH.caphe.filter(k => k.gd <= gd), a = pick(L.filter(k => k.p === 1)), b = pick(L.filter(k => k.p === 2)), nv = pick(Object.keys(PX)), q = { ai: nv, dien: nv };
   // từ giai đoạn 4: thỉnh thoảng nói thẻ Part 2 rồi thảo luận Part 3 cùng chủ đề
   const C = L.filter(k => k.p === 3); if (C.length && (o.phan === 3 || (!o.phan && Math.random() < .65))) {
-    const c = pick(C), t = L.find(k => k.id === c.the);
+    const kho = C.filter(k => k.gd === gd), c = pick(Math.random() < .6 && kho.length ? kho : C), t = L.find(k => k.id === c.the);
     return { nv, meta: c.id, buoc: [{ k: 'noidai', p: 2, ...q, en: t.de, vi: t.vi, h: `Phần 2: ${t.ten}`, de: t.de, goi: t.goi, chuanBi: 60, noi: 120, mau: t.mau, cum: t.cum, its: [] }, ...c.q.map((x, i) => ({ k: 'noidai', p: 3, ...q, en: x.en, vi: x.vi, h: `Phần 3, câu ${i + 1}/4: ${c.ten}`, de: x.en, goi: x.khung.map((s, j) => `${KHUNG[j]}: ${s}...`), chuanBi: 0, noi: 60, mau: x.mau, cum: x.khung, its: [] }))] };
   }
   return { nv, buoc: [...a.q.map((x, i) => ({ k: 'noidai', p: 1, ...q, en: x.en, vi: x.vi, h: `Phần 1, câu ${i + 1}/4: ${a.ten}`, de: x.en, goi: [], chuanBi: 0, noi: 30, mau: x.mau, cum: x.cum, its: [] })),

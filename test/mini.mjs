@@ -174,6 +174,17 @@ async function tuchoi(ten) {
     assert.deepEqual(await p.evaluate(() => [XO.Mini.kq.dung, XO.Mini.kq.tien, XO.Save.d.money]), [4.5, 9, 9]); await choiHet(p, 'tuchoi', 6, [3, 4]); assert.deepEqual(g.errors, []); console.log('ok từ chối', ten);
   } finally { await g.dong(); }
 }
+// giai đoạn 5: đủ kịch bản và chơi trọn được; người mới (chưa có bằng) không bao giờ gặp nội dung khó hơn giai đoạn 1
+async function gd5() {
+  const g = await mo({}), p = g.page;
+  try {
+    const n = await p.evaluate(() => Object.fromEntries(Object.entries(XO.KICH).map(([m, L]) => [m, L.filter(k => k.gd === 5).length]))); for (const m of ['hoiduong', 'veso', 'dicho', 'hangrong', 'tuchoi', 'suco']) assert.ok(n[m] >= 10, m + ' ' + n[m]); assert.equal(n.caphe, 24);
+    const la = await p.evaluate(() => { const L = new Set(), f = (x, k) => { if (Array.isArray(x)) x.forEach(y => f(y, k)); else if (x && typeof x === 'object') for (const i in x) { if (i === 'its') { for (const t of x[i] || []) if (!XO.ITEMS[t]) L.add(k + ' ' + t); } else f(x[i], k); } }; for (const m in XO.KICH) for (const k of XO.KICH[m]) f(k, k.id); return [...L]; }); assert.deepEqual(la, []);
+    const kho = await p.evaluate(() => { const d = XO.Save.d, L = new Set(), M = XO.Mini; d.bang = 0; for (let i = 0; i < 2000; i++) for (const t of tuMoi(8)) if (t.gd > 1) L.add(t.id);
+      for (const m of ['hoiduong', 'veso', 'tumoi']) for (let i = 0; i < 60; i++) { M.choi(m); for (const b of M.B) for (const t of b.its || []) if ((XO.ITEMS[t]?.gd || 1) > 1) L.add(m + ' ' + t); } M.thoat(); return [...L]; }); assert.deepEqual(kho, []);
+    for (const m of ['hoiduong', 'veso', 'dicho', 'hangrong', 'tuchoi', 'caphe', 'suco', 'radio']) await choiHet(p, m, 40, [5]); assert.deepEqual(g.errors, []); console.log('ok giai đoạn 5');
+  } finally { await g.dong(); }
+}
 // cả tám mini game chạy trọn ở mọi giai đoạn đã có nội dung, kể cả giai đoạn 5 lấy lại nội dung cũ
 async function gd4() {
   const g = await mo({}), p = g.page;
@@ -240,7 +251,7 @@ async function cfmic() {
     await p.click('[data-a="tiep"]'); await p.evaluate(() => { window.DENY = 1; }); await p.click('[data-a="noi"]'); await p.waitForSelector('[data-a="bat"]'); await p.click('[data-a="bat"]'); assert.equal(await p.evaluate(() => XO.Mini.N.chay), true); assert.deepEqual(g.errors, []); console.log('ok cà phê micro');
   } finally { await g.dong(); }
 }
-const PHAN = { gd4, suco: () => suco('pc'), sucodt: () => suco('dt'), radio: () => radio('pc'), radiodt: () => radio('dt'), tuchoi: () => tuchoi('pc'), tuchoidt: () => tuchoi('dt'), caphe: () => caphe('pc'), caphedt: () => caphe('dt'), cfmic, gd2, cho: () => cho('pc'), chodt: () => cho('dt'), rong: () => rong('pc'), rongdt: () => rong('dt'), pho: () => pho('pc'), phodt: () => pho('dt'), duong1: () => duong('pc', ['kenh', 'quan1', 'cholon', 'phoco', 'hoguom']), duong2: () => duong('dt', ['tapthe', 'dalat', 'hoian', 'hue']), veso: () => veso('pc'), vesodt: () => veso('dt'), hoc: () => hoc('pc'), hocdt: () => hoc('dt'), khung: () => khung('pc'), khungdt: () => khung('dt'), noi };
+const PHAN = { gd4, gd5, suco: () => suco('pc'), sucodt: () => suco('dt'), radio: () => radio('pc'), radiodt: () => radio('dt'), tuchoi: () => tuchoi('pc'), tuchoidt: () => tuchoi('dt'), caphe: () => caphe('pc'), caphedt: () => caphe('dt'), cfmic, gd2, cho: () => cho('pc'), chodt: () => cho('dt'), rong: () => rong('pc'), rongdt: () => rong('dt'), pho: () => pho('pc'), phodt: () => pho('dt'), duong1: () => duong('pc', ['kenh', 'quan1', 'cholon', 'phoco', 'hoguom']), duong2: () => duong('dt', ['tapthe', 'dalat', 'hoian', 'hue', 'cantho']), veso: () => veso('pc'), vesodt: () => veso('dt'), hoc: () => hoc('pc'), hocdt: () => hoc('dt'), khung: () => khung('pc'), khungdt: () => khung('dt'), noi };
 // mở nhiều nhất bốn trình duyệt một lúc
 const chon = process.argv.slice(2), hang = chon.length ? chon : Object.keys(PHAN);
 await Promise.all([0, 1, 2, 3].map(async () => { while (hang.length) await PHAN[hang.shift()](); }));

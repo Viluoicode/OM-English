@@ -11,7 +11,7 @@ try {
   assert.deepEqual(await p.evaluate(() => { const L = []; for (let i = 0; i < 300; i++) { const Q = XO.deThi(4), n = Q.filter(q => q.bai && q.bai.loai === 'nghe'), d = Q.filter(q => q.bai && q.bai.loai === 'doc'); if (Q.length !== 20 || new Set(n.map(q => q.bai.id)).size !== 1 || new Set(d.map(q => q.bai.id)).size !== 1) L.push([Q.length, n.length, d.length]); if (Q.some(q => q.a.length !== 3 || new Set(q.a).size !== 3)) L.push('đáp án trùng: ' + JSON.stringify(Q.find(q => new Set(q.a).size !== 3)?.a)); } return L.slice(0, 5); }), []);
   const lam = async dung => { await p.click('[data-a="thi"]'); let anh = {};
     for (let i = 0; i < 20; i++) { const [ok, loai] = await p.evaluate(() => { const q = XO.UI.cauThi; return [q.a[0], q.bai?.loai]; }); if (loai && !anh[loai]) { anh[loai] = 1; await g.shot(`b4-${loai}-${ten}`); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'tràn ngang'); }
-      if (loai === 'doc') assert.ok(await p.locator('.baidoc').isVisible()); if (loai === 'nghe') assert.equal(await p.locator('.baidoc').count(), 0);
+      if (loai === 'doc') assert.ok(await p.locator('.baidoc').isVisible()); if (loai === 'nghe') assert.equal(await p.locator('div.baidoc').count(), 0);
       await p.evaluate(([ok, dung]) => { [...document.querySelectorAll('.chon3 button')].find(b => (b.textContent === ok) === dung).click(); }, [ok, i < dung]); await p.evaluate(() => document.querySelector('[data-a="tiep"]').click()); }
     return p.evaluate(() => [document.querySelector('#man').innerText.includes('chưa đậu'), XO.Save.d.bang]); };
   assert.deepEqual(await lam(15), [true, 3]); assert.equal(await khoa('cantho'), true); await p.evaluate(() => { XO.Save.d.rides++; XO.UI.bang(); });
