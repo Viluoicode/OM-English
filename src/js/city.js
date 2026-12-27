@@ -15,7 +15,7 @@ function napMap(id) {
   for (const k in M.lm) { const [x, z, s, o] = M.lm[k]; LM[k] = { ...LMD[k], sz: LMD[k].sz || [1, 1], b: [x, z], s, o }; }
   NN = M.n || 6; LIGHTS = new Set(M.lights.map(a => nid(...a))); Road.init();
 }
-const laHoai = () => M.mid?.t === 'hoai', laHuong = () => M.mid?.t === 'huong', laKenh = () => M.mid?.t === 'canal' || laHoai() || laHuong(), KW = () => M.mid?.w || 9.2, laRay = () => M.mid?.t === 'rail';
+const laHoai = () => M.mid?.t === 'hoai', laHuong = () => M.mid?.t === 'huong', laHau = () => M.mid?.t === 'hau', laKenh = () => M.mid?.t === 'canal' || laHoai() || laHuong() || laHau(), KW = () => M.mid?.w || 9.2, laRay = () => M.mid?.t === 'rail';
 
 // ---------- đồ thị đường ----------
 const Road = {
@@ -275,7 +275,7 @@ class City {
     for (let bz = 0; bz < N1; bz++) for (let bx = 0; bx < N1; bx++) {
       if (Road.cov.has(bx + ',' + bz)) { await step(); continue; }
       const k = new Kit(), cx = nx(bx) + S / 2, cz = nx(bz) + S / 2, full = Object.values(LM).find(l => l.full && l.b[0] === bx && l.b[1] === bz);
-      if (bz === MJ() && M.mid) laHoai() ? this.hoai(k, r, bx, cx) : laHuong() ? this.huong(k, r, bx, cx) : laKenh() ? this.canal(k, r, bx, cx, row) : this.rail(k, r, bx, cx, row);
+      if (bz === MJ() && M.mid) laHoai() ? this.hoai(k, r, bx, cx) : laHuong() ? this.huong(k, r, bx, cx) : laHau() ? this.songHau(k, r, bx, cx) : laKenh() ? this.canal(k, r, bx, cx, row) : this.rail(k, r, bx, cx, row);
       else if (full && (full.sz[0] > 1 || full.sz[1] > 1)) { const [w, h] = full.sz; k.at(cx + (w - 1) * S / 2, 0, cz + (h - 1) * S / 2, 0, () => { this.walk(k, (w - 1) * S / 2 + HB, (h - 1) * S / 2 + HB); k.at(0, .18, 0, 0, () => BUILD[full.id](k, r)); }); }
       else k.at(cx, 0, cz, 0, () => {
         this.walk(k, HB);
@@ -334,7 +334,7 @@ class City {
       if (i < NN - 1 && Road.adj[n].includes(nid(i + 1, j))) { q(x + S / 2, z, S - RW * 2, RW * 2, as, 0); for (let t = 0; t < 9; t++) q(x + 12 + t * 5, z, 2.4, .16, Y); }
       if (j < NN - 1) {
         const br = j === MJ() && laKenh(), has = Road.adj[n].includes(nid(i, j + 1));
-        if (br && has) laHoai() ? this.cauHoai(k, x, as, W, Y) : laHuong() ? this.cauHuong(k, x, as, W, Y, i) : this.bridge(k, x, as, W, Y); else if (br && (laHoai() || laHuong())) this.bienSong(k, Rng(i * 7 + 5), x, i, as); else if (br) { for (const s of [-1, 1]) { q(x, s * 18, RW * 2, 18, as, 0); k.box(x, 0, s * 10, RW * 2, 1, .4, '#e8483a'); for (let a = 0; a < 5; a++) k.box(x - 4 + a * 2, .3, s * 10.22, .9, .5, .06, '#fff6e2', { rz: .5 }); k.quad(x, -1.3, 0, S * .16, 18.4, '#3f8f96', { rx: -Math.PI / 2, to: 'ground', g: 3 }); k.box(x, -2.4, s * 9.1, RW * 2, 2.42, .5, '#b9a68a'); } }
+        if (br && has) laHoai() ? this.cauHoai(k, x, as, W, Y) : laHuong() ? this.cauHuong(k, x, as, W, Y, i) : laHau() ? this.cauHau(k, x, as, W, Y) : this.bridge(k, x, as, W, Y); else if (br && (laHoai() || laHuong() || laHau())) this.bienSong(k, Rng(i * 7 + 5), x, i, as); else if (br) { for (const s of [-1, 1]) { q(x, s * 18, RW * 2, 18, as, 0); k.box(x, 0, s * 10, RW * 2, 1, .4, '#e8483a'); for (let a = 0; a < 5; a++) k.box(x - 4 + a * 2, .3, s * 10.22, .9, .5, .06, '#fff6e2', { rz: .5 }); k.quad(x, -1.3, 0, S * .16, 18.4, '#3f8f96', { rx: -Math.PI / 2, to: 'ground', g: 3 }); k.box(x, -2.4, s * 9.1, RW * 2, 2.42, .5, '#b9a68a'); } }
         else if (has) { q(x, z + S / 2, RW * 2, S - RW * 2, as, 0); for (let t = 0; t < 9; t++) q(x, z + 12 + t * 5, .16, 2.4, Y); }
       }
       // vạch qua đường và đèn giao thông

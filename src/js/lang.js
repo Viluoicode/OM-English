@@ -241,11 +241,12 @@ function learn(id, ok, clean) { if (!ITEMS[id]) return; const q = Save.d.it[id] 
 // ---------- Chọn lộ trình: đủ ngã rẽ, có đoạn thẳng để trò chuyện ----------
 function makeRoute(lv) {
   const want = { 1: [6, 9, 2, 3], 2: [7, 10, 3, 4], 3: [8, 11, 3, 5] }[lv].map((v, i) => i < 2 && M.n ? v + 1 : v), fs = Object.values(LM).flatMap(l => l.f.map(f => f)); let best = null, bs = -1;
+  const cau = M.cau2 && Math.random() < .45; // gần nửa số cuốc có ngã rẽ ngay sau cầu
   for (let q = 0; q < 900; q++) {
     const f = pick(fs), [e, b] = Math.random() < .5 ? [f.a, f.b] : [f.b, f.a], p = Road.along(f, e); if (p < 31) continue;
     const kind = lv > 2 && !f.lm.full && p < 48 && p > 36 ? pick(['at', 'past', 'before']) : 'at'; const R = [b, e]; const len = want[0] + Math.random() * (want[1] - want[0] + 1) | 0; const used = new Set([ekey(b, e)]);
     while (R.length <= len) { const n = R[R.length - 1], pr = R[R.length - 2], o = Road.adj[n].filter(c => c !== pr && !R.includes(c)); if (!o.length) break; const st = o.filter(c => Road.turn(pr, n, c) === 'straight'); R.push(st.length && Math.random() < .5 ? st[0] : pick(o)); }
-    if (R.length <= len) continue; R.reverse(); let t = 0, s = 0, lm = 0; for (let i = 1; i < R.length - 1; i++) { if (Road.turn(R[i - 1], R[i], R[i + 1]) === 'straight') s++; else { t++; if ((Road.fronts[ekey(R[i - 1], R[i])] || []).length) lm++; } }
+    if (R.length <= len) continue; R.reverse(); let t = 0, s = 0, lm = 0; for (let i = 1; i < R.length - 1; i++) { if (Road.turn(R[i - 1], R[i], R[i + 1]) === 'straight') s++; else { t++; if ((Road.fronts[ekey(R[i - 1], R[i])] || []).length) lm++; else if (cau && Road.qua(R[i - 1], R[i])) lm += 3; } }
     if (t < want[2] || t > want[3] || s < 3) continue; { let qua = false; for (let i = 0; i < R.length - 2; i++) if ((Road.fronts[ekey(R[i], R[i + 1])] || []).some(x => x.lm === f.lm)) { qua = true; break; } if (qua) continue; } const sc = lm + weak('lm.' + f.lm.id) + Math.random() * 1.5; if (sc > bs) { bs = sc; best = { nodes: R, dest: { f, kind, lm: f.lm } }; }
   }
   return best;

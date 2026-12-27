@@ -38,7 +38,7 @@ node test/mini.mjs duong1 veso
 npm run check
 ```
 
-- Routes: `kenh` `quan1` `cholon` `phoco` `hoguom` `tapthe` `dalat` `hoian` `hue`
+- Routes: `kenh` `quan1` `cholon` `phoco` `hoguom` `tapthe` `dalat` `hoian` `hue` `cantho`
 - Exercises: `goi` (find the caller), `giao` (food delivery), `hai` (two stops), `doi` (change of mind), `tien` (giving change)
 - Passengers (optional third word): `emma` `brown` `kenji` `sofia` `jack` `priya` `olu` `marie`
 
@@ -55,6 +55,7 @@ npm run check
 | `src/js/dung.js` | Buildings and scenery specific to each route |
 | `src/js/phomoi.js` | Đà Lạt and Hội An scenery |
 | `src/js/hue.js` | Huế scenery |
+| `src/js/cantho.js` | Cần Thơ scenery |
 | `src/js/lang.js` | English content and saved progress: **add new sentences here** |
 | `src/js/giaidoan.js` | The five learning stages, vocabulary and scenario registries |
 | `src/js/nd1.js` | Stage 1 words: **add vocabulary here** |

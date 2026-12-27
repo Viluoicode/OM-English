@@ -10,7 +10,7 @@
 | 2 | [Mục tiêu ngày, Đi chợ, Hàng rong](superpowers/plans/2026-12-26-ielts-dot-2.md) | `dot-2` | xong |
 | 3 | [Từ chối khéo, Cà phê vỉa hè](superpowers/plans/2026-12-26-ielts-dot-3.md) | `dot-3` | xong |
 | 4 | [Sự cố, Radio và bảng tin](superpowers/plans/2026-12-26-ielts-dot-4.md) | `dot-4` | xong |
-| 5 | [Cung Cần Thơ, Bằng 4](superpowers/plans/2026-12-26-ielts-dot-5.md) | `dot-5` | chưa làm |
+| 5 | [Cung Cần Thơ, Bằng 4](superpowers/plans/2026-12-26-ielts-dot-5.md) | `dot-5` | đang làm |
 | 6 | [Thi thử, Writing, Tốt nghiệp](superpowers/plans/2026-12-26-ielts-dot-6.md) | `dot-6` | chưa làm |
 
 Trạng thái: `chưa làm` → `đang làm` → `chờ duyệt` → `đã lên main`.
