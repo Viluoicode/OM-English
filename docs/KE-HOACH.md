@@ -9,7 +9,7 @@
 | 1 | [Khung mini game, Hỏi đường, Vé số](superpowers/plans/2026-12-26-ielts-dot-1.md) | `dot-1` | xong |
 | 2 | [Mục tiêu ngày, Đi chợ, Hàng rong](superpowers/plans/2026-12-26-ielts-dot-2.md) | `dot-2` | xong |
 | 3 | [Từ chối khéo, Cà phê vỉa hè](superpowers/plans/2026-12-26-ielts-dot-3.md) | `dot-3` | xong |
-| 4 | [Sự cố, Radio và bảng tin](superpowers/plans/2026-12-26-ielts-dot-4.md) | `dot-4` | chưa làm |
+| 4 | [Sự cố, Radio và bảng tin](superpowers/plans/2026-12-26-ielts-dot-4.md) | `dot-4` | chờ duyệt |
 | 5 | [Cung Cần Thơ, Bằng 4](superpowers/plans/2026-12-26-ielts-dot-5.md) | `dot-5` | chưa làm |
 | 6 | [Thi thử, Writing, Tốt nghiệp](superpowers/plans/2026-12-26-ielts-dot-6.md) | `dot-6` | chưa làm |
 
@@ -49,7 +49,7 @@ Một lỗi sửa 3 lần chưa xong: ghi vào mục "Nhật ký" bên dưới (
 
 ## Ràng buộc chung cho mọi đợt
 - JS thường, dùng chung một phạm vi, thêm file phải thêm vào `MODULES` trong `scripts/build.mjs`. Không thêm thư viện chạy trong game.
-- `dist/index.html` tối đa 4 MB (hiện 1,96 MB).
+- `dist/index.html` tối đa 4 MB (hiện 2,18 MB).
 - Bản lưu cũ phải mở được: trường mới trong `Save.d` luôn có giá trị mặc định và được xử lý trong `Save.merge`.
 - Bản lưu JSON với đủ 1.500 mục phải dưới 200.000 ký tự.
 - Mọi thứ bấm được bằng chuột, phím và cảm ứng; nút cảm ứng cao từ 44px.
@@ -74,3 +74,10 @@ Một lỗi sửa 3 lần chưa xong: ghi vào mục "Nhật ký" bên dưới (
 - Chuyện của khách chỉ tính một hồi khi người chơi đã trả lời, nên bỏ cuốc giữa chừng không mất hồi nào. `Save.d.gap` lưu số hồi đã nghe, không phải số cuốc.
 - Từ chối khéo có thể gặp ngoài phố; Cà phê vỉa hè chỉ mở từ Đời phố vì mỗi ván dài vài phút.
 - Cà phê vỉa hè luôn tính là qua khi đi hết bài, vì game không chấm bài nói dài.
+
+**Đợt 4 (2026-12-27), chờ duyệt.** `dist/index.html` nặng 2,18 MB. 351 mục mới, cộng dồn 1.174. Khác kế hoạch ở năm chỗ:
+- Việc 1 tới 4 nằm chung một commit, vì radio, sự cố và Part 3 cùng sửa `mini.js`.
+- Kịch bản sự cố nằm ở `kb4.js`. Hội thoại rẽ nhánh nối thêm bước theo câu đã chọn, nên trả lời vụng thì ván dài hơn một lượt.
+- Radio có hai chế độ: luyện (dừng, lùi, nghe lại) và thi thử (chỉ nghe một lần). Máy không có giọng đọc thì hiện chữ của câu đang phát.
+- Cà phê vỉa hè từ giai đoạn 4: khoảng hai phần ba số ván là thẻ Part 2 rồi bốn câu Part 3 cùng chủ đề, số còn lại như cũ.
+- Bằng 4 chưa có, đợt 5 mới thêm. Nội dung tiếng Anh mới chỉ tự đọc lại, chưa có người khác xem.
