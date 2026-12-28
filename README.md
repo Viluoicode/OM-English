@@ -14,7 +14,7 @@ npm run build
 
 This writes `dist/index.html`, one self-contained file. Open it in a browser to play.
 
-`npm test` builds, then checks the word list, old saves, every mini game, speaking practice and two full bot rides, up to four at a time *(bot tự chạy hai cuốc)*:
+`npm test` builds, then checks the word list, old saves, every mini game, speaking practice, the mock test, the writing corner, real keyboard and touch play, a simulation of three player levels, and the bot rides, up to four at a time *(bot tự chạy cuốc)*. To run it in parts: `node test/tatca.mjs 1/3`, then `2/3` and `3/3`:
 
 ```bash
 npm install
@@ -84,6 +84,9 @@ npm run check
 | `src/js/mg-radio.js` | Mini game: listening and reading passages with question sets, plus answer normalizing (`chuanDap`) |
 | `src/js/bai4.js` | Stage 4 passages: 14 listening, 14 reading |
 | `src/js/mg-suco.js` | Mini game: branching problem-solving dialogues |
+| `src/js/thithu.js` | Mock test: 2 listening, 2 reading, 7 speaking questions, resumable |
+| `src/js/viet.js` | Writing corner: 24 prompts, charts, model answers, local drafts |
+| `src/js/totnghiep.js` | Graduation screen and downloadable picture |
 | `src/js/ui.js` | Screens, keyboard/touch input, startup |
 | `assets/` | Fonts and route pictures |
 | `vendor/three.min.js` | Three.js r160, unmodified |

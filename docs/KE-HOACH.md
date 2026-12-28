@@ -11,7 +11,7 @@
 | 3 | [Từ chối khéo, Cà phê vỉa hè](superpowers/plans/2026-12-26-ielts-dot-3.md) | `dot-3` | xong |
 | 4 | [Sự cố, Radio và bảng tin](superpowers/plans/2026-12-26-ielts-dot-4.md) | `dot-4` | xong |
 | 5 | [Cung Cần Thơ, Bằng 4](superpowers/plans/2026-12-26-ielts-dot-5.md) | `dot-5` | đã lên main |
-| 6 | [Thi thử, Writing, Tốt nghiệp](superpowers/plans/2026-12-26-ielts-dot-6.md) | `dot-6` | đang làm |
+| 6 | [Thi thử, Writing, Tốt nghiệp](superpowers/plans/2026-12-26-ielts-dot-6.md) | `dot-6` | chờ duyệt |
 
 Trạng thái: `chưa làm` → `đang làm` → `chờ duyệt` → `đã lên main`.
 
@@ -49,7 +49,7 @@ Một lỗi sửa 3 lần chưa xong: ghi vào mục "Nhật ký" bên dưới (
 
 ## Ràng buộc chung cho mọi đợt
 - JS thường, dùng chung một phạm vi, thêm file phải thêm vào `MODULES` trong `scripts/build.mjs`. Không thêm thư viện chạy trong game.
-- `dist/index.html` tối đa 4 MB (hiện 2,18 MB).
+- `dist/index.html` tối đa 4 MB (hiện 2,57 MB).
 - Bản lưu cũ phải mở được: trường mới trong `Save.d` luôn có giá trị mặc định và được xử lý trong `Save.merge`.
 - Bản lưu JSON với đủ 1.500 mục phải dưới 200.000 ký tự.
 - Mọi thứ bấm được bằng chuột, phím và cảm ứng; nút cảm ứng cao từ 44px.
@@ -88,3 +88,12 @@ Một lỗi sửa 3 lần chưa xong: ghi vào mục "Nhật ký" bên dưới (
 - Đề Bằng 4 lấy bài nghe và bài đọc giai đoạn 4, vì người thi chưa mở nội dung giai đoạn 5.
 - Tiếng Anh giai đoạn 5 chưa có người khác xem. Danh sách cần nhờ xem: `docs/CAN-NGUOI-XEM.md`.
 - Chưa đo được: giọng đọc thật, micro thật, độ mượt trên máy có card đồ hoạ.
+
+**Đợt 6 (2026-12-28), xong.** `dist/index.html` nặng 2,57 MB. Ghi chú:
+- **Thi thử** mở từ Bằng 3: 2 bài nghe, 2 bài đọc, 7 câu nói. Nghỉ giữa chừng vẫn làm tiếp được. Kết quả chỉ là số câu đúng.
+- **Góc viết:** 24 đề. Bản nháp nằm ở khoá riêng `xeom-english-viet`, tối đa 5 bài, chỉ trên máy đó, không đồng bộ.
+- **Tốt nghiệp** là mức `BANG[5]` không mở cung mới. `giaiDoan()` vẫn dừng ở 5.
+- **Cân chỉnh:** `test/nguoichoi.mjs` cho người đúng 75% lên Bằng 1 khoảng ngày 10, tốt nghiệp khoảng ngày 127; người 90% khoảng ngày 70, người 60% khoảng ngày 338. Trong khoảng mục tiêu nên giữ nguyên mọi con số. Đây là mô phỏng với giả định ghi trong file, chưa phải người thật.
+- **Chơi bằng phím và chạm thật** (`test/that.mjs`) qua ván đầu của cả 8 mini game. Mỗi ván đều trả lời đúng, cảnh 3D không chạy. Tìm được năm chỗ và đã sửa: Cà phê vỉa hè bị kẹt khi micro không chạy; chọn nói không cần micro thì màn hình vẫn hiện nút micro; nút Nói xong mờ mà không nói vì sao; bấm Kiểm tra khi chưa ghép câu hoặc giỏ trống thì không có gì xảy ra; ô gõ trống cũng vậy.
+- Nhờ Claude chấm bài: xem `docs/AI-CHAM-BAI.md`, chưa viết code.
+- Chưa kiểm được: giọng đọc thật, micro thật, độ mượt trên máy có card đồ hoạ, và tiếng Anh của 24 bài mẫu chưa có người khác xem.
