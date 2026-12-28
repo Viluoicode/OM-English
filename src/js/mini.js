@@ -27,7 +27,7 @@ const Mini = {
   tra(v) {
     const b = this.b; if (!b || this.xongB) return; this.xongB = true; Mic.cancel(); const d = this.cham(b, v), ok = d === true || d === 1, nua = d === .5, K = this.kq;
     if (b.k === 'gap') { if (!Save.d.it[b.tu]) { learn(b.tu, true, false); ngayMoi().tu++; } Au.p('ok'); this.tiep(); return ok; }
-    if (b.k === 'noidai') { K.dung++; K.noi = [...(K.noi || []), phanTich(v?.chu, b.cum)]; this.xemNoi = null; Au.p('good'); return ok; }
+    if (b.k === 'noidai') { K.dung++; K.noi = [...(K.noi || []), phanTich(v?.chu, b.cum)]; this.o.khiNoi?.(K.noi.at(-1), v?.tuKiem); this.xemNoi = null; Au.p('good'); return ok; }
     if (b.k === 'nhom') { this.dungPhat(); b.hoi.forEach((h, i) => { const d = chamHoi(h, v?.[i]); if (d) K.dung++; else K.sai.push({ k: 'go', dung: [h.tai === null ? h.h : b.bai.cau[h.tai][0]], vi: `${h.h.replace('___', '...')} → ${chuDap(h)}` }); Hoc.cham(d); }); this.R.tl = Array.isArray(v) ? v : []; this.R.pha = 'xong'; Au.p(ok ? 'good' : 'ok'); this.khungNhom(); return ok; }
     if (b.k === 'nut' && b.a[v]?.[2]) { this.B.splice(this.i + 1, 0, nutBuoc(b.kb, b.a[v][2])); K.tong++; }
     if (ok || nua) K.dung += ok ? 1 : .5; if (!ok) K.sai.push(b); for (const i of b.its || []) learn(i, ok || nua, !nua); Hoc.cham(ok || nua); Au.p(ok ? 'good' : 'no'); if (G.guest) { if (ok) G.guest.nod = .9; } this.hien(v, ok); return ok;
@@ -36,7 +36,7 @@ const Mini = {
     if (this.b && !this.xongB) return; Voice.stop(); clearInterval(this.dongHo); this.i++; this.xongB = false; this.b = this.B[this.i] || null; if (!this.b) return this.het(); this.ve();
   },
   het() {
-    const K = this.kq, ti = K.tong ? K.dung / K.tong : 1; Mic.cancel();
+    const K = this.kq, ti = K.tong ? K.dung / K.tong : 1; Mic.cancel(); if (this.g.xong) return this.g.xong(K);
     if (!this.g.hoc) { K.tien = Math.floor(K.dung * 2) + (K.tong && K.dung === K.tong ? 5 : 0); Save.d.money += K.tien; const m = Save.d.mini[K.id] || (Save.d.mini[K.id] = { n: 0, qua: 0, tot: 0 }); m.n++; if (ti >= .6) m.qua++; m.tot = Math.max(m.tot, Math.round(ti * 100) / 100); Ngay.ghi('mini'); }
     Save.put(); Au.p(ti >= .6 ? 'win' : 'good'); if (G.guest && ti >= .6) G.guest.wave = 2; UI.miniKq(K, this.g, ti);
   },
@@ -52,9 +52,9 @@ const Mini = {
 const MINIUI = {
   phoPhuong() {
     G.view = 'menu'; const d = Save.d, gd = giaiDoan(), n = ngayMoi(), moi = tuMoi(d.set.tumoi).length;
-    this.show('doipho', `<div class="bang rong"><h1>Đời phố</h1><button class="tuhn" data-a="tu" data-auto><b>Từ hôm nay</b><span>${n.tu ? `Hôm nay đã học ${n.tu} từ mới. ` : ''}${moi ? `Học thêm ${moi} từ` : 'Bạn đã gặp hết từ của giai đoạn này'}</span></button>
+    this.show('doipho', `<div class="bang rong"><h1>Đời phố</h1><button class="tuhn" data-a="tu" data-auto><b>Từ hôm nay</b><span>${n.tu ? `Hôm nay đã học ${n.tu} từ mới. ` : ''}${moi ? `Học thêm ${moi} từ` : 'Bạn đã gặp hết từ của giai đoạn này'}</span></button><div class="haimuc"><button class="mg" data-a="thu"><b>Thi thử</b><span>nghe, đọc, nói theo dạng IELTS</span><em>${gd < 4 ? 'Cần ' + BANG[3].n : ThiThu.T ? 'Đang làm dở' : ThiThu.lichSu.length ? `Đã thi ${ThiThu.lichSu.length} lần gần đây` : 'Chưa thi'}</em></button></div>
 <div class="minis">${Object.values(Mini.ds).filter(g => !g.hoc).map(g => { const mo = Mini.mo(g.id), k = d.mini[g.id]; return `<button data-a="g:${g.id}" class="mg ${mo ? '' : 'khoa'}" ${mo ? '' : 'disabled'}><b>${g.ten}</b><span>${g.mo}</span><em>${!mo ? 'Cần ' + BANG[g.gd - 1].n : k ? `Đã qua ${k.qua}/${k.n} ván` : 'Chưa chơi'}</em></button>`; }).join('')}</div>
-<div class="hang"><button class="nut phu" data-a="ve">Quay lại</button></div></div>`, { dim: 1, back: () => this.menu(), act: a => { if (a === 've') return this.menu(); if (a === 'tu') return this.tuHomNay(); const x = a.slice(2); this.wipe(() => Mini.choi(x)); } });
+<div class="hang"><button class="nut phu" data-a="ve">Quay lại</button></div></div>`, { dim: 1, back: () => this.menu(), act: a => { if (a === 've') return this.menu(); if (a === 'tu') return this.tuHomNay(); if (a === 'thu') return this.manThu(); const x = a.slice(2); this.wipe(() => Mini.choi(x)); } });
   }
 };
 // Từ hôm nay: cứ bốn từ thì gặp bốn thẻ, rồi hỏi lại ngay bốn từ đó

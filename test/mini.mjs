@@ -190,7 +190,7 @@ async function gd4() {
   const g = await mo({}), p = g.page;
   try {
     for (const m of ['hoiduong', 'veso', 'dicho', 'hangrong', 'tuchoi']) assert.ok(await p.evaluate(m => XO.KICH[m].filter(k => k.gd === 4).length, m) >= 8, m);
-    const D = { hoiduong: 1, veso: 1, dicho: 2, hangrong: 2, tuchoi: 3, caphe: 3, suco: 4, radio: 4 }; assert.deepEqual(await p.evaluate(() => Object.keys(XO.Mini.ds).filter(id => !['thu', 'tumoi'].includes(id)).sort()), Object.keys(D).sort());
+    const D = { hoiduong: 1, veso: 1, dicho: 2, hangrong: 2, tuchoi: 3, caphe: 3, suco: 4, radio: 4 }; assert.deepEqual(await p.evaluate(() => Object.keys(XO.Mini.ds).filter(id => !['thu', 'tumoi', 'thunoi'].includes(id)).sort()), Object.keys(D).sort());
     for (const [m, tu] of Object.entries(D)) await choiHet(p, m, 12, [1, 2, 3, 4, 5].filter(x => x >= tu)); assert.deepEqual(g.errors, []); console.log('ok tám mini game mọi giai đoạn');
   } finally { await g.dong(); }
 }

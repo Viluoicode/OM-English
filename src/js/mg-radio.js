@@ -28,7 +28,7 @@ const TFNG = { T: 'True', F: 'False', NG: 'Not Given' };
 const chuDap = h => h.k === 'dien' ? h.dung[0] : h.k === 'tfng' ? TFNG[h.dung] : h.a[h.dung];
 
 Mini.dk('radio', { ten: 'Radio và bảng tin', mo: 'nghe tin, đọc tin ngắn', gd: 4, nv: 'brown', tao(gd, o = {}) {
-  const loai = o.loai || ((Save.d.mini.radio?.n || 0) % 2 ? 'doc' : 'nghe'), L = BAI.filter(b => b.gd <= gd && b.loai === loai && (!o.bai || b.id === o.bai)), moi = L.filter(b => b.id !== this.cu), bai = pick(moi.length ? moi : L); this.cu = bai.id;
+  const loai = o.loai || ((Save.d.mini.radio?.n || 0) % 2 ? 'doc' : 'nghe'), L = BAI.filter(b => b.gd <= gd && b.loai === loai && (!o.bai || b.id === o.bai) && (!o.dang || b.hoi.some(h => h.k === o.dang))), moi = L.filter(b => b.id !== this.cu), bai = pick(moi.length ? moi : L); this.cu = bai.id;
   return { nv: bai.cau.find(c => c[2])?.[2] || (loai === 'nghe' ? 'brown' : 'marie'), meta: bai.id, buoc: [{ k: 'nhom', bai, hoi: bai.hoi, its: [] }] };
 } });
 
@@ -61,7 +61,7 @@ Object.assign(Mini, {
   dungPhat() { const R = this.R; R.lan = (R.lan || 0) + 1; R.dang = false; Voice.stop(); },
   bamNhom(a) {
     const R = this.R, b = this.b, [x, i, v] = a.split(':');
-    if (a === 'doi') { this.choi('radio', { ...this.o, bai: null, loai: b.bai.loai === 'nghe' ? 'doc' : 'nghe' }); return true; } if (R.pha === 'mo') { if (a === 'thi' || a === 'luyen') { R.thi = a === 'thi'; R.pha = 'lam'; this.khungNhom(); } return true; }
+    if (a === 'doi') { this.choi('radio', { ...this.o, bai: null, dang: null, loai: b.bai.loai === 'nghe' ? 'doc' : 'nghe' }); return true; } if (R.pha === 'mo') { if (a === 'thi' || a === 'luyen') { R.thi = a === 'thi'; R.pha = 'lam'; this.khungNhom(); } return true; }
     if (R.pha === 'xong') { if (a === 'tiep') this.tiep(); return true; }
     if (a === 'phat') { if (!R.dang) this.phat(); else if (!R.thi) { this.dungPhat(); this.veMay(); } } else if (a === 'lui') { if (!R.thi) { this.dungPhat(); R.cau = Math.max(0, R.cau - 1); this.phat(); } }
     else if (x === 'q') { R.tl[+i] = b.hoi[+i].k === 'tfng' ? v : +v; $$(`[data-a^="q:${i}:"]`).forEach(e => { const on = e.dataset.a === a; e.classList.toggle('on', on); e.setAttribute('aria-pressed', on); }); Au.p('ui'); }
