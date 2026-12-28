@@ -9,6 +9,10 @@ const soThuoc = () => Object.keys(Save.d.it).filter(thuoc).length;
 const khoaMap = k => (MAPS[k].bang || 0) > Save.d.bang;
 // số ván mini game đã qua
 const soQua = () => Object.values(Save.d.mini).reduce((s, m) => s + (m.qua || 0), 0);
+// Ôn 3 phút: kho câu để ôn, rồi chọn câu yếu hoặc tới hạn nhất, không lặp trong bốn câu gần đây
+const daiCau = i => i.dai ??= chuan(i.ex).length;
+const nenOn = () => { const kho = Object.values(ITEMS).filter(i => i.g !== 'chuyen' && daiCau(i) > 2 && daiCau(i) < 12), gap = kho.filter(i => Save.d.it[i.id]); return gap.length >= 6 ? gap : [...gap, ...kho.filter(i => i.g === 'duong' && !gap.includes(i))]; };
+const chonOn = (nen, ro, max) => { const L = nen.filter(i => !ro.slice(-4).includes(i.id) && daiCau(i) <= max); return (L.length ? L : nen).map(i => [i, weak(i.id) + Math.random() * .8]).sort((a, b) => b[1] - a[1])[0][0]; };
 const duThi = () => { const b = BANG[Save.d.bang + 1]; return !!b && Save.d.stars >= b.sao && soThuoc() >= b.cau && soQua() >= (b.mini || 0); };
 
 // ---------- Độ khó tự chỉnh: tay từ -3 (đang đuối) tới 3 (rất vững) ----------
@@ -152,9 +156,8 @@ ${b ? `<h2>${b.map ? `Để lấy ${b.n}, mở ${MAPS[b.map].vi}` : 'Để thi t
 
   // ---------- Ôn 3 phút: gõ lại câu nghe được, ghép câu, điền từ ----------
   on3() {
-    G.view = 'menu'; const het = performance.now() + 180000, ro = [], tk = { n: 0, dung: 0 }, sai = new Map(); let kieu = 0, tm = 0, truoc = '';
-    const kho = Object.values(ITEMS).filter(i => i.g !== 'chuyen' && chuan(i.ex).length > 2 && chuan(i.ex).length < 12), gap = kho.filter(i => Save.d.it[i.id]), nen = gap.length >= 6 ? gap : [...gap, ...kho.filter(i => i.g === 'duong' && !gap.includes(i))];
-    const chon = max => { const L = nen.filter(i => i.id !== truoc && !ro.slice(-4).includes(i.id) && chuan(i.ex).length <= max), w = (L.length ? L : nen).map(i => [i, weak(i.id) + Math.random() * .8]).sort((a, b) => b[1] - a[1]); truoc = w[0][0].id; ro.push(truoc); return w[0][0]; };
+    G.view = 'menu'; const het = performance.now() + 180000, ro = [], tk = { n: 0, dung: 0 }, sai = new Map(); let kieu = 0, tm = 0;
+    const nen = nenOn(), chon = max => { const i = chonOn(nen, ro, max); ro.push(i.id); return i; };
     const dong = () => { clearInterval(tm); Voice.stop(); Save.put(); };
     const xong = () => { dong(); if (tk.n >= 5) Ngay.ghi('on'); Au.p(tk.dung > tk.n * .7 ? 'win' : 'good'); const S = [...sai.values()]; this.show('quiz', `<div class="bang rong on5"><h1>Đúng ${tk.dung}/${tk.n} câu</h1><p>${!tk.n ? 'Chưa kịp làm câu nào. Lần sau thử lại nhé.' : S.length ? 'Các câu dưới đây sẽ gặp lại thường hơn, cả lúc ôn lẫn lúc chạy cuốc.' : 'Không sai câu nào. Mai ôn lại để tính là đã thuộc.'}</p>${tk.n && tk.n < 5 ? '<p class="nho">Làm từ 5 câu trở lên thì tính vào mục tiêu hôm nay.</p>' : ''}${Ngay.tin()}<div class="muc">${S.map((x, i) => `<div class="dong cau sai"><button class="nghe" data-a="n:${i}" aria-label="Nghe lại">${LOA}</button><div><b lang="en">${esc(x.ex)}</b><span>${esc(x.exv)}</span></div><em>cần ôn</em></div>`).join('')}</div><div class="hang"><button class="nut phu" data-a="ve">Về menu</button><button class="nut" data-a="nua" data-auto>Ôn 3 phút nữa</button></div></div>`, { dim: 1, back: () => this.menu(), act: a => { if (a.startsWith('n:')) { Voice.say(S[+a.slice(2)].ex, 'emma'); return true; } a === 'nua' ? this.on3() : this.menu(); } }); };
     const ask = () => {
