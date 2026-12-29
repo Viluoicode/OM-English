@@ -1,6 +1,8 @@
 # Nhờ Claude chấm bài viết và bài nói: tìm hiểu
 
-Ngày: 2026-12-28. Đây chỉ là ghi chú, **game chưa có tính năng này**. Nguồn: tài liệu của nền tảng artifact về khả năng `sample`, chưa thử chạy thật.
+Ngày: 2026-12-28. Đây chỉ là ghi chú, **game chưa có tính năng này**. Nguồn: tài liệu của nền tảng artifact về khả năng `sample`.
+
+**Trang thử (2026-12-29):** `thu/gop-y.html`, kiểm bằng `node test/gopy.mjs` với Claude giả. Chưa có kết quả với Claude thật.
 
 ## Kết luận ngắn
 Làm được. Trang có thể hỏi Claude bằng khả năng tên `sample`. Nhưng nên coi là phần thêm, vì không phải ai mở link public cũng dùng được.
@@ -13,8 +15,9 @@ Làm được. Trang có thể hỏi Claude bằng khả năng tên `sample`. Nh
 
 ## Ai dùng được
 - Người đang mở trang mà nền tảng cho phép và đã đồng ý. Khi không được cấp quyền, lỗi trả về là `not_granted`.
+- Mỗi lần gọi tính vào hạn mức Claude của **người đang mở trang**, không phải của chủ trang.
 - Có giới hạn số lần (`rate_limited`), lúc đó phải ngừng gọi và báo người chơi thử lại sau.
-- **Chưa rõ:** khách mở link public mà không đăng nhập có dùng được không, và lượt gọi tính vào hạn mức của ai. Phải thử bằng tài khoản khác trước khi hứa với người chơi.
+- **Chưa rõ:** khách mở link public mà không đăng nhập có dùng được không. Phải thử bằng tài khoản khác trước khi hứa với người chơi.
 
 ## Rủi ro
 - **Điểm không chính xác:** không hiện band IELTS. Chỉ nên nhận góp ý theo bốn tiêu chí, mỗi góp ý trích đúng câu trong bài.
